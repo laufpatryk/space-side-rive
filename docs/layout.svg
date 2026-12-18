@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 960 246" width="960" height="246">
+<title>Rive → Space Side</title>
+<defs>
+ <g id="shell">
+  <rect width="396" height="206" rx="15" fill="#202530" stroke="#424956"/>
+  <g fill="#8893a6"><circle cx="18" cy="15" r="3"/><circle cx="29" cy="15" r="3"/><circle cx="40" cy="15" r="3"/></g>
+  <rect x="10" y="30" width="84" height="166" rx="7" fill="#161b24"/>
+  <text x="52" y="54" font-size="14" fill="#c6cedd">Hierarchy</text>
+  <path d="M23 74h50m-41 15h43m-43 15h32m-41 21h53m-44 15h32" stroke="#485368" stroke-width="5" stroke-linecap="round"/>
+ </g>
+ <g id="art"><circle cx="-11" cy="-6" r="19" fill="#8597fb"/><circle cx="11" cy="7" r="19" fill="#79edcf"/></g>
+ <g id="keys" fill="#c0acff">
+  <path d="M0 0h86" stroke="#8274ac" stroke-width="2"/>
+  <path d="M7 0l5 -5 5 5 -5 5zm36 0 5 -5 5 5 -5 5zm28 0 5 -5 5 5 -5 5z"/>
+ </g>
+</defs>
+<rect width="960" height="246" rx="20" fill="#10141b"/>
+<g font-family="Arial,sans-serif" text-anchor="middle" font-size="15" font-weight="bold" fill="#e5eaf4">
+ <g transform="translate(20 20)">
+  <use xlink:href="#shell"/><text x="198" y="21">Rive</text>
+  <rect x="100" y="30" width="140" height="118" rx="7" fill="#353d50"/>
+  <rect x="246" y="30" width="140" height="118" rx="7" fill="#20433f"/>
+  <text x="118" y="52">1</text><text x="264" y="52" fill="#86efd1">2</text>
+  <use xlink:href="#art" transform="translate(170 93)"/><use xlink:href="#art" transform="translate(316 93)"/>
+  <rect x="100" y="154" width="286" height="42" rx="7" fill="#41365d"/>
+  <text x="167" y="180" fill="#deceff">Timeline</text><use xlink:href="#keys" transform="translate(247 175)"/>
+ </g>
+ <path d="M447 123h64m-21-21 21 21-21 21" fill="none" stroke="#79edcf" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+ <g transform="translate(544 20)">
+  <use xlink:href="#shell"/><text x="198" y="21">Space Side</text>
+  <rect x="100" y="30" width="122" height="166" rx="7" fill="#20433f" stroke="#79edcf" stroke-width="2"/>
+  <rect x="228" y="30" width="158" height="118" rx="7" fill="#353d50"/>
+  <text x="118" y="52" fill="#86efd1">2</text><text x="246" y="52">1</text>
+  <use xlink:href="#art" transform="translate(161 113)"/><use xlink:href="#art" transform="translate(307 93)"/>
+  <rect x="228" y="154" width="158" height="42" rx="7" fill="#41365d"/>
+  <text x="270" y="180" fill="#deceff">Timeline</text><use xlink:href="#keys" transform="translate(311 175) scale(.75)"/>
+ </g>
+</g></svg>

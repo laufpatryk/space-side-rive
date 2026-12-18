@@ -15,9 +15,11 @@
 ## First use
 
 1. Open a project and switch to **Animate**.
-2. Choose **Split Editor Right** to get two views side by side.
+2. Click the split icon at the top right of the Space view (**Split Editor Right**)
+   to get two views side by side. Until there are two views, the panel shows
+   which icon to click.
 3. Click the Space Side icon. Set the width and the left view, then click **Apply**.
-   To move view 2 to its own window, click **Detach view 2** or press `Ctrl + Shift + F9`.
+   Choose **View on the left** (1 by default, remembered afterwards). Click **Detach view 1** or **Detach view 2** or press `Ctrl + Shift + F9`.
 4. **Restore** returns to Rive's layout.
 
 ## Update

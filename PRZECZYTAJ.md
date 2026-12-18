@@ -2,10 +2,12 @@
 
 [English](README.md) · **Polski**
 
+![Klasyczny podział Rive i układ Space Side. Widok 2 zajmuje całą lewą kolumnę, a oś czasu znajduje się pod widokiem 1.](docs/layout.svg)
+
 Space Side to eksperymentalne rozszerzenie Chrome, które dodaje nowe układy dwóch
 widoków do edytora [Rive](https://rive.app) w przeglądarce (`editor.rive.app`).
 Pozwala ustawić oba widoki obok siebie z wybraną szerokością, przenieść Hierarchy
-między nie albo odpiąć drugi widok do osobnego okna, na przykład na drugi monitor.
+między nie albo odpiąć wybrany widok do osobnego okna, na przykład na drugi monitor.
 
 > Nieoficjalne narzędzie społecznościowe. Nie jest tworzone, wspierane ani
 > zatwierdzane przez Rive. Przed użyciem zapisz swoją pracę.
@@ -17,10 +19,10 @@ Instalacja: zobacz [INSTRUKCJA.md](INSTRUKCJA.md).
 - **Układ boczny.** Lewy widok zajmuje całą wysokość edytora, a prawy jest nad osią
   czasu. Szerokość lewego widoku ustawisz suwakiem, wpisując liczbę albo
   przeciągając krawędź w Rive.
-- **Wybór lewego widoku.** Po lewej może być widok 1 albo widok 2.
+- **Wybór lewego widoku.** Po lewej może być widok 1 (domyślnie) albo widok 2.
 - **Hierarchy między widokami.** Cała kolumna Hierarchy trafia pomiędzy dwa edytory.
-- **Odpięcie widoku 2.** Drugi widok otwiera się w osobnym oknie. Okno ma własny
-  pasek powiększenia oraz przyciski Dopasuj i Zadokuj. Zamknięcie okna przywraca
+- **Odpięcie wybranego widoku.** Panel pamięta wybór „Widok po lewej”. Wybrany widok otwiera się w osobnym oknie. Okno ma własny
+  pasek powiększenia oraz przyciski Dopasuj i Zablokuj. Zamknięcie okna przywraca
   poprzedni układ.
 - **Pozycja widoku po zmianie układu.** Gdy widok przesuwa się po ekranie, Rive
   zostawia artboard w tym samym miejscu ekranu, więc mógł on wypaść poza widok.
@@ -28,6 +30,10 @@ Instalacja: zobacz [INSTRUKCJA.md](INSTRUKCJA.md).
   - *Zachowaj środek* (domyślnie): scena zostaje na środku swojego widoku.
   - *Dopasuj artboard*: artboard zostaje dopasowany do każdego widoku.
   - *Jak w Rive*: bez korekty.
+- **Podpowiedź na start.** Space Side potrzebuje dwóch widoków. Dopóki ich nie ma,
+  panel pokazuje, którą ikonę kliknąć w Rive.
+- **Zapamiętane ustawienia.** Szerokość, lewy widok, opcja Hierarchy, pozycja widoku
+  i język są zapamiętywane na Twoim komputerze.
 - **Interfejs po polsku i po angielsku.**
 - **Przywróć** w każdej chwili wraca do układu Rive. Po każdym odświeżeniu strony
   edytor też startuje z układem Rive.
@@ -40,7 +46,7 @@ W głównym edytorze:
 | --- | --- |
 | `Ctrl + Shift + F8` | Włącza lub wyłącza układ boczny |
 | `Ctrl + Alt + Shift + F8` | Układ boczny z Hierarchy między widokami |
-| `Ctrl + Shift + F9` | Odpina widok 2 albo go dokuje |
+| `Ctrl + Shift + F9` | Odpina wybrany widok albo go dokuje |
 | `Ctrl + Alt + Shift + F10` | Przeładowuje rozszerzenie (dla programistów) |
 
 W odpiętym oknie:
@@ -70,8 +76,8 @@ klasy widżetów edytora i rozszerza metody, które budują układ. Odpięty wid
 drugi widok Flutter tego samego edytora z własną powierzchnią rysowania.
 
 Nie nagrywa ekranu, nie symuluje myszy, nigdzie nie wysyła danych i nie zawiera
-kodu Rive. Jedyne uprawnienie to `storage`, którego używa do zapamiętania na Twoim
-komputerze języka i ustawienia pozycji widoku.
+kodu Rive. Używa `storage` do lokalnego zapisu ustawień oraz dostępu do
+`https://editor.rive.app/*` do rozpoznania karty edytora przed odświeżeniem.
 
 Rozszerzenie opiera się na wewnętrznym kodzie edytora, a nie na publicznym API.
 Każda aktualizacja Rive może je zepsuć.
@@ -105,4 +111,4 @@ zmieniać, publikować i używać rozszerzenia w dowolnym celu, bez żadnych war
 
 ## Autor
 
-Design by BetterWeb Patryk Lauf.
+[Design by BetterWEB Patryk Lauf](https://github.com/laufpatryk)

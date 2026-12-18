@@ -16,10 +16,13 @@
 ## Pierwsze użycie
 
 1. Otwórz projekt i przełącz się na **Animate**.
-2. Wybierz **Split Editor Right**, aby mieć dwa widoki obok siebie.
+2. Kliknij ikonę podziału w prawym górnym rogu widoku Space (**Split Editor Right**),
+   aby mieć dwa widoki obok siebie. Dopóki nie ma dwóch widoków, panel pokazuje,
+   którą ikonę kliknąć.
 3. Kliknij ikonę Space Side. Ustaw szerokość i lewy widok, a potem kliknij **Zastosuj**.
-   Aby przenieść widok 2 do osobnego okna, kliknij **Odepnij widok 2** albo naciśnij
+   Wybierz **Widok po lewej** (domyślnie 1, potem ostatni wybór). Kliknij **Odepnij widok 1** lub **Odepnij widok 2** albo naciśnij
    `Ctrl + Shift + F9`.
+   Przycisk **Zablokuj widok 1** lub **Zablokuj widok 2** przywraca ten widok do edytora.
 4. **Przywróć** wraca do układu Rive.
 
 ## Aktualizacja

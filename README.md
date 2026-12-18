@@ -2,10 +2,12 @@
 
 **English** · [Polski](PRZECZYTAJ.md)
 
+![Classic Rive split on the left. With Space Side, view 2 fills the left column and the timeline sits below view 1.](docs/layout.svg)
+
 Space Side is an experimental Chrome extension that adds new layouts for two
 views to the [Rive](https://rive.app) web editor (`editor.rive.app`). It lets you place
 the two views side by side at a width you choose, move Hierarchy between them,
-or detach the second view into its own window, for example on a second monitor.
+or detach the selected view into its own window, for example on a second monitor.
 
 > Unofficial community tool. It is not made, endorsed or supported by Rive.
 > Save your work before you try it.
@@ -17,9 +19,9 @@ Installation: see [INSTRUCTION.md](INSTRUCTION.md).
 - **Side layout.** The left view runs the full height of the editor and the right view
   sits above the Timeline. Set the left view's width with the slider, by typing a
   value, or by dragging the divider in Rive.
-- **Choose the left view.** Show view 1 or view 2 on the left.
+- **Choose the left view.** Show view 1 (default) or view 2 on the left.
 - **Hierarchy between the views.** Move the whole Hierarchy column between the two editors.
-- **Detach view 2.** Open the second view in a separate window. That window has its
+- **Detach the selected view.** The panel remembers your left view choice. Open that view in a separate window. That window has its
   own zoom bar, a Fit button and a Dock button. Closing it restores the
   previous layout.
 - **View position after a layout change.** Rive keeps the artboard at the same place
@@ -28,6 +30,10 @@ Installation: see [INSTRUCTION.md](INSTRUCTION.md).
   - *Keep centre* (default): the scene stays centred in its view.
   - *Fit artboard*: the artboard is fitted to each view.
   - *Rive default*: no correction.
+- **Setup hint.** Space Side needs two views. Until there are two, the panel shows
+  which icon to click in Rive.
+- **Saved settings.** The width, left view, Hierarchy option, view position and
+  language are remembered on your computer.
 - **Polish and English interface.**
 - **Restore** returns to Rive's own layout at any time. Every page reload also
   starts with Rive's layout.
@@ -40,7 +46,7 @@ In the main editor:
 | --- | --- |
 | `Ctrl + Shift + F8` | Turn the side layout on or off |
 | `Ctrl + Alt + Shift + F8` | Side layout with Hierarchy between the views |
-| `Ctrl + Shift + F9` | Detach view 2, or dock it back |
+| `Ctrl + Shift + F9` | Detach the selected view, or dock it back |
 | `Ctrl + Alt + Shift + F10` | Reload the extension (for development) |
 
 In the detached window:
@@ -71,8 +77,8 @@ detached view is a second Flutter view of the same editor, with its own drawing
 surface.
 
 It does not record the screen, simulate the mouse or send data anywhere, and it
-contains no Rive code. Its only permission is `storage`, used to remember the
-language and the view position setting on your computer.
+contains no Rive code. It uses `storage` to remember settings locally and access to
+`https://editor.rive.app/*` to identify the editor tab before reloading it.
 
 This relies on the editor's internal code, not on a public API. Any Rive update
 can break it.
@@ -106,4 +112,4 @@ and use it for any purpose, with no conditions.
 
 ## Author
 
-Design by BetterWeb Patryk Lauf.
+[Design by BetterWEB Patryk Lauf](https://github.com/laufpatryk)

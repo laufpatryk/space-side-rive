@@ -4,9 +4,11 @@
   "description": "__MSG_description__",
   "default_locale": "en",
   "permissions": ["storage"],
-  "version": "0.6.2",
+  "host_permissions": ["https://editor.rive.app/*"],
+  "version": "0.6.8",
   "background": { "service_worker": "reload.js" },
-  "action": { "default_popup": "popup.html", "default_title": "Space Side" },
+  "icons": {"16": "icons/icon16.png", "24": "icons/icon24.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png"},
+  "action": { "default_icon": {"16": "icons/icon16.png", "24": "icons/icon24.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png"}, "default_popup": "popup.html", "default_title": "Space Side" },
   "content_scripts": [
     {"matches":["https://editor.rive.app/*"],"run_at":"document_start","world":"MAIN","js":["layout.js"]},
     {"matches":["https://editor.rive.app/*"],"run_at":"document_start","world":"ISOLATED","js":["bridge.js"]}

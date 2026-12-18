@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const channel = 'rive-side-layout-571';
-  let language='pl';
+  let language='pl',preferredSecond=false;
   const classes = Object.create(null);
   const required = ['bPR','bPQ','i9','ah','ll','aMT','fjI','hkV','amp','jJ','Kq','wY','buM','cuX','cuY','aG2','bPf','ajp','ew2','al6','aKu','d1','uq','bh6','d8T','aTX','aSJ','ag5','aU'];
   // Generated names in the two published Dart builds. Keep the widget logic shared.
@@ -10,7 +10,7 @@
   const same=names=>Object.fromEntries(names.map(k=>[k,k]));
   let buildId='',entry='',modern=false,ids=same(required),keys=same(Object.keys(nextKeys)),lookup;
   const configs = new WeakMap(), stages = new WeakMap();
-  let context, enabled = false, width = 600, swap = true, status = 'loading', actual = 0;
+  let context, enabled = false, width = 600, swap = false, status = 'loading', actual = 0;
   let middle=false,outer,model,keyboard;
   const panels=new WeakMap();
   function rootNow(){
@@ -228,9 +228,9 @@
     d.translate=()=>{
       const en=language==='en';
       doc.documentElement.lang=language;
-      doc.title='Space Side · '+(en?'View 2':'Widok 2');
+      doc.title='Space Side · '+(en?'View ':'Widok ')+(d.second?2:1);
       fit.textContent=en?'Fit':'Dopasuj';
-      dockButton.textContent=en?'Dock':'Zadokuj';
+      dockButton.textContent=(en?'Dock ':'Zablokuj ')+(d.second?2:1);
       minus.title=en?'Zoom out':'Pomniejsz';
       plus.title=en?'Zoom in':'Powiększ';
       fit.title=fit.textContent+' (F)';
@@ -254,7 +254,7 @@
       zoom(d.camera.cx*Math.exp(-Math.max(-500,Math.min(500,delta))*.0018),e.clientX,e.clientY-30);
     },{capture:true,passive:false});
   }
-  function detach(){
+  function detach(second=preferredSecond){
     if(detached){dock();return;}
     const currentRoot=rootNow();
     if(!installed||!currentRoot){issue='split';return;}
@@ -264,12 +264,12 @@
     let id,view,texture;
     try{
       const doc=win.document;
-      doc.title='Space Side · Widok 2';
+      doc.title='Space Side · Widok '+(second?2:1);
       doc.body.style.cssText='margin:0;overflow:hidden;background:#191a1f';
       const host=document.createElement('div');
       host.style.cssText='position:fixed;inset:0;overflow:hidden';
       doc.body.appendChild(host);
-      const d={win,previous:enabled,root:currentRoot};
+      const d={win,second,previous:enabled,root:currentRoot};
       installPan(d,host);
       // Dart's addView returns an id. Retain the matching FlutterView object
       // only during synchronous registration of this specific host.
@@ -387,7 +387,7 @@
         const accepted=forward(type,e);
         if(!accepted||e.code==='Tab'||e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();
       },true);
-      console.info('Space Side 0.6.2: second viewport attached');
+      console.info('Space Side 0.6.8: viewport attached');
       let scale=win.devicePixelRatio;
       win.addEventListener('resize',()=>{
         if(detached!==d)return;
@@ -426,7 +426,7 @@
   window.addEventListener('pagehide',()=>{if(detached)detached.win.close();});
   function notify(){
     document.dispatchEvent(new CustomEvent(channel+'-reply', {
-      detail: JSON.stringify({buildId,middle,ready:!!rootNow(),enabled,width,swap,status,actual,detached:!!detached,issue})
+      detail: JSON.stringify({buildId,middle,ready:!!rootNow(),enabled,width,swap,status,actual,detached:!!detached,selected:detached?.second??preferredSecond,issue})
     }));
   }
   document.addEventListener(channel, event => {
@@ -437,19 +437,32 @@
       if(detached&&!detached.win.closed)detached.translate?.();
       return;
     }
+    // Saved panel choices. They wait for the next layout and never relayout an active one.
+    if(v?.op==='prefs'){
+      if(typeof v.swap==='boolean')preferredSecond=v.swap;
+      if(!enabled&&!detached){
+        if(Number.isInteger(v.width)&&v.width>=200&&v.width<=2400)width=v.width;
+        if(typeof v.swap==='boolean')swap=v.swap;
+        if(typeof v.middle==='boolean')middle=v.middle;
+      }
+      return;
+    }
     if(v?.op==='anchor'){
       anchor=['center','fit','rive'].includes(v.mode)?v.mode:'center';
       if(anchor==='rive')pending.clear();
       return;
     }
-    if(v?.op==='toggleWindow')detach();
+    if(v?.op==='toggleWindow'){
+      if(!detached&&typeof v.swap==='boolean')preferredSecond=v.swap;
+      detach();
+    }
     if(v?.op==='set'&&installed&&v.enabled===false){
       dock(false);
       enabled=false;actual=0;status='off';issue='';rebuild();
     }else if(v?.op==='set'&&installed&&!detached&&v.enabled===true&&
        typeof v.swap === 'boolean' && Number.isInteger(v.width) && v.width>=200 && v.width<=2400){
       issue='';
-      middle=!!v.middle; width=v.width; swap=v.swap; enabled=v.enabled; actual=0;
+      middle=!!v.middle; width=v.width; preferredSecond=swap=v.swap; enabled=v.enabled; actual=0;
       status=enabled?'waiting':'off';
       rebuild();
     }
@@ -472,6 +485,27 @@
   }
   function install(){
     const C=classes;
+    if(modern&&C.tooltip){
+      // Keep screen textures on the same thread. A transferred canvas
+      // cannot follow the second Flutter view across documents.
+      const surface=C.surface.prototype,bind=surface.Gy;
+      surface.Gy=function(session){
+        if(session&&!this.c)this.ac3();
+        return bind.call(this,session);
+      };
+      const proto=C.tooltip.prototype,show=proto.ez2;
+      proto.ez2=function(...args){
+        // Flutter elements store the widget in e and the parent in a.
+        for(let el=this.c;el;el=el.a){
+          if(el.e instanceof C.al6 && el.e.c===detached?.texture)return;
+          if(el.a===el)break;
+        }
+        try{return show.apply(this,args);}
+        catch(error){
+          if(!detached||!String(error.stack).includes('Object.akC '))throw error;
+        }
+      };
+    }
     const build=C.bPR.prototype.L, viewport=C.fjI.prototype.$3, split=C.hkV.prototype.$2;
     if(!String(build).includes('new A.'+ids.aMT+'(')||!String(viewport).includes(modern?'A.iIz(':'A.iD6(')||
        !String(split).includes(modern?'q.bgR(q.d)':'q.bfr(q.d)')){status='unsupported';return;}
@@ -568,8 +602,8 @@
       if(detached && first && second && !detached.win.closed){
         if(detached.root===currentRoot){
           status='detached';
-          const scene=popupStage(detached,info.stack,second);
-          return new C.bPf(new C.aG2(detached.view,scene,null,null,null),below(first),null);
+          const scene=popupStage(detached,info.stack,detached.second?second:first);
+          return new C.bPf(new C.aG2(detached.view,scene,null,null,null),below(detached.second?first:second),null);
         }
         scheduleDock();
       }
@@ -620,7 +654,7 @@
       }
       return prepare.call(this);
     };
-    installed=true;status='off';console.info('Space Side 0.6.2 ready',buildId);
+    installed=true;status='off';console.info('Space Side 0.6.8 ready',buildId);
   }
   // Only watch the current page's versioned Flutter entry script while dart2js
   // initializes its prototypes. No network interception or dynamic code execution.
@@ -632,9 +666,10 @@
   function collect(proto,parent){
     const value=nativeSet(proto,parent);
     const name=Object.getOwnPropertyDescriptor(proto,'constructor')?.value?.name;
+
     if(!done && lookup.has(name) && document.currentScript?.src===entry){
       classes[lookup.get(name)]=proto.constructor;
-      if(required.every(n=>classes[n])){
+      if(required.every(n=>classes[n])&&(!modern||(classes.surface&&classes.tooltip))){
         done=true;restore();
         try{install();}catch{status='unsupported';}
       }
@@ -651,6 +686,7 @@
       modern=buildId==='gh1-2';
       if(modern){ids=nextClasses;keys=nextKeys;}
       lookup=new Map(required.map(k=>[ids[k],k]));
+      if(modern){lookup.set('bii','tooltip');lookup.set('a4M','surface');}
       entry=url.href;
       if((!modern&&buildId!=='571')||Object.setPrototypeOf!==nativeSet){status='unsupported';return;}
       Object.setPrototypeOf=collect;
