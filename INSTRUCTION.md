@@ -18,8 +18,8 @@
 2. Click the split icon at the top right of the Space view (**Split Editor Right**)
    to get two views side by side. Until there are two views, the panel shows
    which icon to click.
-3. Click the Space Side icon. Set the width and the left view, then click **Apply**.
-   Choose **View on the left** (1 by default, remembered afterwards). Click **Detach view 1** or **Detach view 2** or press `Ctrl + Shift + F9`.
+3. Click the Space Side icon. Set the width, then click **Apply**.
+   You can split the remaining views on the right. To detach the leftmost view, click **Detach view 1** or press `Ctrl + Shift + F9`.
 4. **Restore** returns to Rive's layout.
 
 ## Update
@@ -31,3 +31,7 @@
 ## Remove
 
 On `chrome://extensions`, click **Remove** on the Space Side card, then reload the Rive tab.
+
+## Stacked views
+
+Drag a Space tab to the bottom edge of a view. The left column uses the full height and the right column fits above the timeline. Keep a single view on the left to detach it.

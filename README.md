@@ -2,12 +2,12 @@
 
 **English** · [Polski](PRZECZYTAJ.md)
 
-![Classic Rive split on the left. With Space Side, view 2 fills the left column and the timeline sits below view 1.](docs/layout.svg)
+![Classic Rive split on the left. With Space Side, view 1 fills the left column and the timeline sits below view 2.](docs/layout.svg)
 
-Space Side is an experimental Chrome extension that adds new layouts for two
+Space Side is an experimental Chrome extension that adds new layouts for multiple
 views to the [Rive](https://rive.app) web editor (`editor.rive.app`). It lets you place
-the two views side by side at a width you choose, move Hierarchy between them,
-or detach the selected view into its own window, for example on a second monitor.
+views side by side at a width you choose, move Hierarchy between them,
+or detach the leftmost view into its own window, for example on a second monitor.
 
 > Unofficial community tool. It is not made, endorsed or supported by Rive.
 > Save your work before you try it.
@@ -19,9 +19,9 @@ Installation: see [INSTRUCTION.md](INSTRUCTION.md).
 - **Side layout.** The left view runs the full height of the editor and the right view
   sits above the Timeline. Set the left view's width with the slider, by typing a
   value, or by dragging the divider in Rive.
-- **Choose the left view.** Show view 1 (default) or view 2 on the left.
+- **Split on the right.** Add or close views on the right while keeping the leftmost view in place or detached.
 - **Hierarchy between the views.** Move the whole Hierarchy column between the two editors.
-- **Detach the selected view.** The panel remembers your left view choice. Open that view in a separate window. That window has its
+- **Detach the leftmost view.** Open that view in a separate window. That window has its
   own zoom bar, a Fit button and a Dock button. Closing it restores the
   previous layout.
 - **View position after a layout change.** Rive keeps the artboard at the same place
@@ -30,9 +30,9 @@ Installation: see [INSTRUCTION.md](INSTRUCTION.md).
   - *Keep centre* (default): the scene stays centred in its view.
   - *Fit artboard*: the artboard is fitted to each view.
   - *Rive default*: no correction.
-- **Setup hint.** Space Side needs two views. Until there are two, the panel shows
+- **Setup hint.** Space Side needs at least two side-by-side views. Until there are two, the panel shows
   which icon to click in Rive.
-- **Saved settings.** The width, left view, Hierarchy option, view position and
+- **Saved settings.** The width, Hierarchy option, view position and
   language are remembered on your computer.
 - **Polish and English interface.**
 - **Restore** returns to Rive's own layout at any time. Every page reload also
@@ -46,7 +46,7 @@ In the main editor:
 | --- | --- |
 | `Ctrl + Shift + F8` | Turn the side layout on or off |
 | `Ctrl + Alt + Shift + F8` | Side layout with Hierarchy between the views |
-| `Ctrl + Shift + F9` | Detach the selected view, or dock it back |
+| `Ctrl + Shift + F9` | Detach the leftmost view, or dock it back |
 | `Ctrl + Alt + Shift + F10` | Reload the extension (for development) |
 
 In the detached window:
@@ -85,7 +85,7 @@ can break it.
 
 ## Known limitations
 
-- Before changing projects, closing Space tabs or changing the number of views,
+- Before changing projects, closing the leftmost view,
   dock the detached window and choose Restore.
 - The view position correction applies only to layout changes made by Space Side.
   Dragging dividers, resizing the browser window and Rive's own layout commands
@@ -113,3 +113,7 @@ and use it for any purpose, with no conditions.
 ## Author
 
 [Design by BetterWEB Patryk Lauf](https://github.com/laufpatryk)
+
+## Stacked views
+
+Drag a Space tab to the bottom edge of a view. The left column uses the full height and the right column fits above the timeline. Keep a single view on the left to detach it.

@@ -1,20 +1,26 @@
 (() => {
   'use strict';
   const channel = 'rive-side-layout-571';
-  let language='pl',preferredSecond=false;
+  let language='pl';
   const classes = Object.create(null);
-  const required = ['bPR','bPQ','i9','ah','ll','aMT','fjI','hkV','amp','jJ','Kq','wY','buM','cuX','cuY','aG2','bPf','ajp','ew2','al6','aKu','d1','uq','bh6','d8T','aTX','aSJ','ag5','aU'];
+  const required = ['bPR','bPQ','i9','ah','ll','aMT','fjI','hkV','amp','jJ','Kq','wY','buM','cuX','cuY','aG2','bPf','ajp','ew2','al6','aKu','d1','uq','bh6','d8T','aTX','aSJ','ag5','aU','hkU','hkP'];
   // Generated names in the two published Dart builds. Keep the widget logic shared.
-  const nextClasses={"bPR": "bRh", "bPQ": "bRg", "i9": "i3", "ah": "dK", "ll": "lp", "aMT": "aNN", "fjI": "fnd", "hkV": "hpq", "amp": "an2", "jJ": "jP", "Kq": "KH", "wY": "x7", "buM": "bw6", "cuX": "cwA", "cuY": "cwB", "aG2": "aGN", "bPf": "bQG", "ajp": "ak1", "ew2": "ezD", "al6": "alJ", "aKu": "aLi", "d1": "d1", "uq": "uB", "bh6": "big", "d8T": "db4", "aTX": "aUW", "aSJ": "aTH", "ag5": "agE", "aU": "aU"};
+  const nextClasses={"bPR": "bRh", "bPQ": "bRg", "i9": "i3", "ah": "dK", "ll": "lp", "aMT": "aNN", "fjI": "fnd", "hkV": "hpq", "amp": "an2", "jJ": "jP", "Kq": "KH", "wY": "x7", "buM": "bw6", "cuX": "cwA", "cuY": "cwB", "aG2": "aGN", "bPf": "bQG", "ajp": "ak1", "ew2": "ezD", "al6": "alJ", "aKu": "aLi", "d1": "d1", "uq": "uB", "bh6": "big", "d8T": "db4", "aTX": "aUW", "aSJ": "aTH", "ag5": "agE", "aU": "aU", "hkU": "hpp", "hkP": "hpk"};
   const nextKeys={"gAB": "gAU", "bV": "aH", "lE": "lN", "sz3": "szl", "apK": "aqt", "b_g": "b0y", "fQ": "fJ", "Pa": "PI", "d_i": "d27", "adJ": "aej", "gah": "gae", "Py": "Q7", "SO": "Tk", "aF": "aP", "d_6": "d1W", "dWt": "dZS", "cY1": "d_N", "b9": "bd", "a5J": "a6d", "cLC": "cOb", "cWy": "cZi", "sMW": "sNk", "sMX": "sNl", "sT9": "sTF", "sTa": "sTG"};
   const same=names=>Object.fromEntries(names.map(k=>[k,k]));
   let buildId='',entry='',modern=false,ids=same(required),keys=same(Object.keys(nextKeys)),lookup;
-  const configs = new WeakMap(), stages = new WeakMap();
-  let context, enabled = false, width = 600, swap = false, status = 'loading', actual = 0;
+  const configs = new WeakMap(), stages = new WeakMap(), shellRows = new WeakMap();
+  let context, enabled = false, width = 600, status = 'loading', actual = 0, lastBoxWidth = 0, editorLeftX = 0;
+  let leftOnly = false, timelineFullHeight = false, timelineTargetHeight = 0;
+  let lastAmpState = null, cachedRow = null, splitListTemplate = null, suppressAutoLeft = false;
   let middle=false,outer,model,keyboard;
   const panels=new WeakMap();
+  function editorRoot(){
+    try{return model?.[keys.gAB](0);}catch{return null;}
+  }
   function rootNow(){
-    try{const root=model?.[keys.gAB](0);return pair(root)?root:null;}catch{return null;}
+    const root=editorRoot();
+    return supportedSplit(root)?root:null;
   }
   let installed = false;
   let detached=null, issue='';
@@ -228,13 +234,13 @@
     d.translate=()=>{
       const en=language==='en';
       doc.documentElement.lang=language;
-      doc.title='Space Side · '+(en?'View ':'Widok ')+(d.second?2:1);
+      doc.title='Space Side · '+(d.keepLayout?(en?'Independent window':'Okno niezależne'):(en?'View 1':'Widok 1'));
       fit.textContent=en?'Fit':'Dopasuj';
-      dockButton.textContent=(en?'Dock ':'Zablokuj ')+(d.second?2:1);
+      dockButton.textContent=d.keepLayout?(en?'Close window':'Zamknij okno'):(en?'Dock 1':'Zablokuj 1');
       minus.title=en?'Zoom out':'Pomniejsz';
       plus.title=en?'Zoom in':'Powiększ';
       fit.title=fit.textContent+' (F)';
-      dockButton.title=dockButton.textContent+' (Ctrl + Shift + F9)';
+      dockButton.title=dockButton.textContent+(d.keepLayout?' (Ctrl + Alt + Shift + F9)':' (Ctrl + Shift + F9)');
     };
     d.translate();
     doc.body.append(bar);
@@ -254,22 +260,24 @@
       zoom(d.camera.cx*Math.exp(-Math.max(-500,Math.min(500,delta))*.0018),e.clientX,e.clientY-30);
     },{capture:true,passive:false});
   }
-  function detach(second=preferredSecond){
+  function detach(keepLayout=false){
     if(detached){dock();return;}
     const currentRoot=rootNow();
-    if(!installed||!currentRoot){issue='split';return;}
+    let source=currentRoot?.e[0];
+    while(source?.e?.length)source=source.e[0];
+    if(!installed||!currentRoot||(!keepLayout&&source!==currentRoot.e[0])){issue='split';return;}
     const C=classes;
     const win=window.open('','_blank','popup=yes,width=920,height=720,resizable=yes');
-    if(!win){issue='blocked';return;}
+    if(!win){issue=keepLayout?'independentBlocked':'blocked';return;}
     let id,view,texture;
     try{
       const doc=win.document;
-      doc.title='Space Side · Widok '+(second?2:1);
+      doc.title='Space Side · Widok '+1;
       doc.body.style.cssText='margin:0;overflow:hidden;background:#191a1f';
       const host=document.createElement('div');
       host.style.cssText='position:fixed;inset:0;overflow:hidden';
       doc.body.appendChild(host);
-      const d={win,second,previous:enabled,root:currentRoot};
+      const d={win,previous:enabled,keepLayout,leaf:keepLayout?source[modern?'aK_':'aIO'](null):source};
       installPan(d,host);
       // Dart's addView returns an id. Retain the matching FlutterView object
       // only during synchronous registration of this specific host.
@@ -387,7 +395,7 @@
         const accepted=forward(type,e);
         if(!accepted||e.code==='Tab'||e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();
       },true);
-      console.info('Space Side 0.6.8: viewport attached');
+      console.info('Space Side 0.7.4: viewport attached');
       let scale=win.devicePixelRatio;
       win.addEventListener('resize',()=>{
         if(detached!==d)return;
@@ -416,17 +424,135 @@
   function shortcut(e){
     if(e.ctrlKey&&e.shiftKey&&e.code==='F8'&&!e.repeat&&installed&&!detached){
       e.preventDefault();e.stopPropagation();
-      enabled=!enabled||middle!==e.altKey;middle=e.altKey;issue='';status=enabled?'waiting':'off';rebuild();return;
+      enabled=!enabled||middle!==e.altKey;middle=e.altKey;if(!enabled)leftOnly=false;issue='';status=enabled?'waiting':'off';rebuild();return;
     }
-    if(e.ctrlKey&&!e.altKey&&e.shiftKey&&e.code==='F9'&&!e.repeat&&installed){
-      e.preventDefault();e.stopPropagation();detach();
+    if(e.ctrlKey&&e.shiftKey&&e.code==='F9'&&!e.repeat&&installed){
+      e.preventDefault();e.stopPropagation();detach(e.altKey);
     }
   }
   window.addEventListener('keydown',shortcut,true);
+  // Native Rive tab-drag integration:
+  // `model?.b?.r?.a` is non-null ONLY while the user is actively dragging a Space tab,
+  // holding `{ a: sourceLeaf (C.wY), b: draggedTab }`.
+  let edgeGuide=null;
+  function clearEdgeDrag(){
+    if(edgeGuide){edgeGuide.remove();edgeGuide=null;}
+  }
+  function activeTabDrag(){
+    const payload=model?.b?.r?.a;
+    return payload&&classes.wY&&payload.a instanceof classes.wY&&payload.b?payload:null;
+  }
+  function edgeX(){
+    if(editorLeftX>0&&editorLeftX<window.innerWidth-200)return Math.round(editorLeftX);
+    if(lastBoxWidth>0&&window.innerWidth>lastBoxWidth)
+      return Math.max(180,Math.min(440,Math.round((window.innerWidth-lastBoxWidth)/2)));
+    return 272;
+  }
+  function inLeftEdgeZone(x,y){
+    if(!installed||enabled||detached||!editorRoot())return false;
+    const ex=edgeX();
+    return Math.abs(x-ex)<=40&&y>=76&&y<=window.innerHeight-32;
+  }
+  function canMoveAboveTimeline(payload){
+    if(!installed||!enabled||detached||!payload)return false;
+    const root=editorRoot();
+    if(!root||!(leftOnly||root instanceof classes.wY))return false;
+    const multiViews=!(root instanceof classes.wY);
+    const multiTabs=(payload.a?.ay?.a?.a?.a||0)>1;
+    return multiViews||multiTabs;
+  }
+  function inAboveTimelineZone(x,y,payload){
+    if(!canMoveAboveTimeline(payload))return false;
+    const splitX=edgeX()+(actual||width);
+    const rightEnd=Math.max(splitX+80,window.innerWidth-edgeX());
+    return x>=splitX+16&&x<=rightEnd&&y>=76&&y<=window.innerHeight*0.65;
+  }
+  function moveTabToRootSide(payload,toLeft){
+    const src=payload?.a,tab=payload?.b,st=src?.f?.a||lastAmpState,oldRoot=editorRoot();
+    if(!st||st.c==null||!oldRoot||!(src instanceof classes.wY)||!tab)return false;
+    const onlySingleTab=oldRoot===src&&(src.ay?.a?.a?.a||0)<=1;
+    if(onlySingleTab){
+      if(!toLeft)return false;
+      enabled=true;leftOnly=false;issue='';status='waiting';rebuild();
+      return true;
+    }
+    const createLeaf=modern?'aK_':'aIO';
+    const moveTab=modern?'fac':'f65';
+    const focusLeaf=modern?'sqG':'srp';
+    if(typeof src[createLeaf]!=='function'||typeof src[moveTab]!=='function')return false;
+    suppressAutoLeft=true;
+    try{
+      const newLeaf=src[createLeaf](null);
+      if(oldRoot instanceof classes.Kq&&Array.isArray(oldRoot.e)){
+        if(toLeft)oldRoot.e.unshift(newLeaf);
+        else oldRoot.e.push(newLeaf);
+        newLeaf.d=oldRoot;
+        const share=1/oldRoot.e.length;
+        for(const child of oldRoot.e)child.a=share;
+      }else{
+        const pair=toLeft?[newLeaf,oldRoot]:[oldRoot,newLeaf];
+        const kids=splitListTemplate?list(splitListTemplate,...pair):pair;
+        const group=new classes.Kq(kids,1,null);
+        oldRoot.d=group;oldRoot.a=0.5;
+        newLeaf.d=group;newLeaf.a=0.5;
+        st.d=group;
+        st.a?.x?.$1(group);
+      }
+      newLeaf[moveTab](tab,src);
+      model?.[focusLeaf]?.(newLeaf);
+      enabled=true;
+      leftOnly=false;
+      timelineFullHeight=false;
+      issue='';
+      status='waiting';
+      st.a?.w?.$0();
+      rebuild();
+      return true;
+    }catch(err){
+      console.warn('Space Side: tab dock failed',err);
+      return false;
+    }finally{
+      suppressAutoLeft=false;
+    }
+  }
+  window.addEventListener('pointermove',e=>{
+    const payload=activeTabDrag();
+    if(!payload||!(e.buttons&1)){clearEdgeDrag();return;}
+    const overRight=inAboveTimelineZone(e.clientX,e.clientY,payload);
+    const overLeft=!overRight&&inLeftEdgeZone(e.clientX,e.clientY);
+    if(overRight){
+      if(!edgeGuide){edgeGuide=document.createElement('div');document.body.appendChild(edgeGuide);}
+      const splitX=edgeX()+(actual||width);
+      const rightW=Math.max(120,(lastBoxWidth||window.innerWidth-edgeX()*2)-(actual||width));
+      edgeGuide.style.cssText=`position:fixed;top:76px;left:${splitX+4}px;width:${rightW-8}px;height:42%;border-radius:6px;background:rgba(134,239,209,.12);border:2px dashed #86efd1;pointer-events:none;z-index:2147483647`;
+    }else if(overLeft){
+      if(!edgeGuide){edgeGuide=document.createElement('div');document.body.appendChild(edgeGuide);}
+      edgeGuide.style.cssText=`position:fixed;top:76px;bottom:32px;left:${edgeX()-2}px;width:4px;border-radius:2px;background:#86efd1;box-shadow:0 0 12px rgba(134,239,209,.85);pointer-events:none;z-index:2147483647`;
+    }else{
+      clearEdgeDrag();
+    }
+  },true);
+  window.addEventListener('pointerup',e=>{
+    const payload=activeTabDrag();
+    const hasGuide=!!edgeGuide;
+    clearEdgeDrag();
+    if(!payload||!hasGuide||!installed||detached)return;
+    const overRight=inAboveTimelineZone(e.clientX,e.clientY,payload);
+    const overLeft=!overRight&&inLeftEdgeZone(e.clientX,e.clientY);
+    if(!overRight&&!overLeft)return;
+    // Prevent Rive's underlying DragTarget (if overlapping the edge) from firing a duplicate split.
+    if(model?.b)model.b.z=null;
+    queueMicrotask(()=>moveTabToRootSide(payload,overLeft));
+  },true);
+  window.addEventListener('pointercancel',clearEdgeDrag,true);
+  window.addEventListener('blur',clearEdgeDrag);
   window.addEventListener('pagehide',()=>{if(detached)detached.win.close();});
   function notify(){
+    const cur=editorRoot();
+    const hasView=!!cur;
+    const isSingle=hasView&&!rootNow();
     document.dispatchEvent(new CustomEvent(channel+'-reply', {
-      detail: JSON.stringify({buildId,middle,ready:!!rootNow(),enabled,width,swap,status,actual,detached:!!detached,selected:detached?.second??preferredSecond,issue})
+      detail: JSON.stringify({buildId,middle,ready:!!rootNow(),single:isSingle||(enabled&&leftOnly),independent:!!detached?.keepLayout,grouped:!!rootNow()?.e[0]?.e?.length,enabled,width,status,actual,detached:!!detached,count:rootNow()?.e.length||(hasView?1:0),issue})
     }));
   }
   document.addEventListener(channel, event => {
@@ -439,10 +565,8 @@
     }
     // Saved panel choices. They wait for the next layout and never relayout an active one.
     if(v?.op==='prefs'){
-      if(typeof v.swap==='boolean')preferredSecond=v.swap;
       if(!enabled&&!detached){
         if(Number.isInteger(v.width)&&v.width>=200&&v.width<=2400)width=v.width;
-        if(typeof v.swap==='boolean')swap=v.swap;
         if(typeof v.middle==='boolean')middle=v.middle;
       }
       return;
@@ -452,17 +576,15 @@
       if(anchor==='rive')pending.clear();
       return;
     }
-    if(v?.op==='toggleWindow'){
-      if(!detached&&typeof v.swap==='boolean')preferredSecond=v.swap;
-      detach();
+    if(v?.op==='toggleWindow'||v?.op==='independent'){
+      detach(v.op==='independent');
     }
     if(v?.op==='set'&&installed&&v.enabled===false){
       dock(false);
-      enabled=false;actual=0;status='off';issue='';rebuild();
-    }else if(v?.op==='set'&&installed&&!detached&&v.enabled===true&&
-       typeof v.swap === 'boolean' && Number.isInteger(v.width) && v.width>=200 && v.width<=2400){
+      enabled=false;leftOnly=false;timelineFullHeight=false;timelineTargetHeight=0;actual=0;status='off';issue='';rebuild();
+    }else if(v?.op==='set'&&installed&&!detached&&v.enabled===true&&Number.isInteger(v.width)&&v.width>=200&&v.width<=2400){
       issue='';
-      middle=!!v.middle; width=v.width; preferredSecond=swap=v.swap; enabled=v.enabled; actual=0;
+      middle=!!v.middle; width=v.width; enabled=v.enabled; actual=0;
       status=enabled?'waiting':'off';
       rebuild();
     }
@@ -479,12 +601,74 @@
     return new classes.ll(c.e,c.f,c.r,c.w,c.x,c.y,c.z,c.as,kids,null);
   }
   function expanded(model,child){return new classes.i9(1,model.r,child,null);}
-  function pair(root){
-    return root instanceof classes.Kq && root.e?.length===2 &&
-      root.e.every(x=>x instanceof classes.wY);
+  function supportedSplit(root){
+    return root instanceof classes.Kq && root.e?.length>=2 && (root.e[0] instanceof classes.wY || root.e[0]?.e?.length>=2);
   }
   function install(){
     const C=classes;
+    const nativeClose=C.hkP.prototype.$0;
+    C.hkP.prototype.$0=function(){
+      const r=this.a?.d;
+      const activeSide=!suppressAutoLeft&&enabled&&!leftOnly&&(!detached||detached.keepLayout)&&r instanceof C.Kq;
+      const closingOnlyRight=activeSide&&r.e?.length===2&&this.b===r.e[1];
+      const closingOnlyLeft=activeSide&&r.e?.length>=2&&this.b===r.e[0];
+      const result=nativeClose.call(this);
+      if(closingOnlyLeft){
+        enabled=false;leftOnly=false;timelineFullHeight=false;timelineTargetHeight=0;status='off';
+        queueMicrotask(rebuild);
+      }else if(closingOnlyRight&&!(this.a?.d instanceof C.wY)){
+        leftOnly=true;
+      }
+      return result;
+    };
+    const nativeSplit=C.hkU.prototype.$0;
+    C.hkU.prototype.$0=function(){
+      const root=rootNow(),target=this.c;
+      const keepLeftOnly=!suppressAutoLeft&&enabled&&(!detached||detached.keepLayout)&&
+        (leftOnly||editorRoot() instanceof C.wY);
+      const sideLayout=enabled&&!leftOnly&&(!detached||detached.keepLayout)&&root;
+      let firstView=root?.e[0];
+      while(firstView?.e?.length)firstView=firstView.e[0];
+      const local=sideLayout&&root.e[0]===target;
+      const share=local?target.a:0;
+      const movingTab=this.e!=null;
+      const result=nativeSplit.call(this);
+      if(keepLeftOnly){
+        leftOnly=true;
+        return result;
+      }
+      if(!sideLayout)return result;
+      const added=this.a.a;
+      if(!added)return result;
+      const parent=added.d;
+      // The leading edge of the first view stands for the entire left column,
+      // including when that column already contains nested views.
+      if(movingTab&&target===firstView&&parent instanceof C.Kq&&
+         parent.e[0]===added&&parent.e[1]===target){
+        if(parent!==root){
+          const remove=modern?'eAi':'ewu';
+          if(typeof added[remove]!=='function')return result;
+          added[remove]();
+          const fraction=root.e[0].a;
+          for(const node of root.e)node.a/=1+fraction;
+          added.a=fraction/(1+fraction);
+          added.d=root;
+          root.e.unshift(added);
+        }
+        return result;
+      }
+      if(!local||parent!==root||target.d!==root)return result;
+      const first=root.e.indexOf(target),second=root.e.indexOf(added);
+      if(Math.abs(first-second)!==1)return result;
+      const index=Math.min(first,second);
+      const group=new C.Kq(list(root.e,root.e[index],root.e[index+1]),share,root);
+      for(const child of group.e){child.a=.5;child.d=group;}
+      root.e.splice(index,2,group);
+      const available=1-share;
+      const total=root.e.reduce((sum,node)=>node===group?sum:sum+node.a,0);
+      if(total>0)for(const child of root.e)if(child!==group)child.a*=available/total;
+      return result;
+    };
     if(modern&&C.tooltip){
       // Keep screen textures on the same thread. A transferred canvas
       // cannot follow the second Flutter view across documents.
@@ -511,7 +695,7 @@
        !String(split).includes(modern?'q.bgR(q.d)':'q.bfr(q.d)')){status='unsupported';return;}
     const shell=C.d8T.prototype.$3;
     const paint=C.bh6.prototype[keys.cY1],prepare=C.ajp.prototype[keys.a5J];
-    if(![shell,paint,prepare,C.buM.prototype[keys.d_i],C.cuX.prototype.$1,
+    if(![shell,paint,prepare,C.hkP.prototype.$0,C.buM.prototype[keys.d_i],C.cuX.prototype.$1,
          C.cuY.prototype.$1,C.ew2.prototype.$0].every(fn=>typeof fn==='function')){
       status='unsupported';return;
     }
@@ -522,7 +706,8 @@
       if(editor instanceof C.bPR && (panel instanceof C.aTX||panel instanceof C.aSJ)){
         const q=editor.c[keys.bV];
         outer=a;model=q;keyboard=this.a?.a?.c;panels.delete(q);
-        if(middle&&enabled&&!detached&&rootNow()){
+        if(row instanceof C.jJ){shellRows.set(q,row);cachedRow=row;}
+        if(middle&&enabled&&!leftOnly&&(!detached||detached.keepLayout)&&supportedSplit(q[keys.gAB](0))){
           panels.set(q,{panel,row});
           row.c=list(row.c,...row.c.slice(1));
         }
@@ -538,7 +723,7 @@
         if(!d.fitted&&d.camera.w?.a>0&&d.camera.w.b>0){
           d.fitted=true;
           requestAnimationFrame(()=>{
-            if(detached!==d||d.win.closed||d.root!==rootNow())return;
+            if(detached!==d||d.win.closed||(!d.keepLayout&&d.leaf!==rootNow()?.e[0]))return;
             keyboard?.p1?.[modern?'fs':'fw']?.();
             d.fit();
           });
@@ -546,22 +731,53 @@
       }
       return paint.call(this,texture);
     };
+    const timelineBuild=C.aMT.prototype.L;
+    let wasFullHeight=false;
+    C.aMT.prototype.L=function(a){
+      const w=timelineBuild.call(this,a);
+      if(w&&typeof w.d?.$3==='function'&&!w.d.__spaceSide){
+        const orig=w.d.$3;
+        const wrapped=Object.create(w.d);
+        wrapped.__spaceSide=true;
+        wrapped.$3=function(ctx,mode,child){
+          const res=orig.call(this,ctx,mode,child);
+          const hr=res?.c;
+          if(res&&res.e!==0&&hr&&typeof hr==='object'){
+            if(timelineFullHeight&&timelineTargetHeight>0){
+              wasFullHeight=true;
+              hr.d=hr.c=hr.e=hr.at=timelineTargetHeight;
+              hr.CW=null;
+            }else if(wasFullHeight){
+              wasFullHeight=false;
+              hr.at=hr.e;
+            }
+          }
+          return res;
+        };
+        w.d=wrapped;
+      }
+      return w;
+    };
     C.bPR.prototype.L=function(a){
       const stack=build.call(this,a);
       context=a;
       const q=this.c?.[keys.bV];
       if(!q||typeof q[keys.gAB]!=='function')return stack;
       model=q;configs.delete(q);
-      if(!enabled){status='off';return stack;}
+      if(!enabled){timelineFullHeight=false;timelineTargetHeight=0;status='off';return stack;}
 
       try{
         const col=stack.c[1], kids=col.c, flex=kids[0], timeline=kids[1];
         if(!(col instanceof C.ll)||kids.length!==3||!(flex instanceof C.i9)||
            !(flex.b instanceof C.bPQ)||!(timeline instanceof C.aMT))throw Error();
         const root=q[keys.gAB](0);
-        if(detached&&(detached.root!==root||!pair(root)))scheduleDock();
-        if(!pair(root)){
+        if(detached&&((!detached.keepLayout&&detached.leaf!==root?.e?.[0])||!supportedSplit(root)))scheduleDock();
+        const hasRow=shellRows.has(q)||!!cachedRow;
+        const single=!!root&&!supportedSplit(root)&&hasRow;
+        const canLeftOnly=leftOnly&&!!root&&hasRow;
+        if(!supportedSplit(root)&&!single&&!canLeftOnly){
           if(panels.has(q)){panels.delete(q);queueMicrotask(rebuild);}
+          timelineFullHeight=false;timelineTargetHeight=0;
           status='split';return stack;
         }
         // Recreate the viewport host instead of editing the application's shared const.
@@ -570,7 +786,7 @@
         // reparent it and attach a new FlutterView in the same build.
         const direct=!!detached&&!detached.previous;
         const replacement=column(col,direct?list(kids,host,timeline,kids[2]):list(kids,host,kids[2]));
-        configs.set(q,{...panels.get(q),timeline,flex,col,stack,direct});
+        configs.set(q,{...panels.get(q),timeline,flex,col,stack,direct,single,shellRow:shellRows.get(q)||cachedRow});
         stack.c[1]=replacement;
         status='waiting';
       }catch{fallback();configs.delete(q);}
@@ -578,41 +794,128 @@
     };
     C.fjI.prototype.$3=function(...args){
       const panel=viewport.apply(this,args), data=configs.get(this.a);
+      const widget=panel?.d?.c?.[0]?.b;
       if(data){
-        const widget=panel?.d?.c?.[0]?.b;
         if(widget instanceof C.amp)stages.set(widget,data);
         else fallback();
+      }else if(widget instanceof C.amp){
+        stages.delete(widget);
       }
       return panel;
     };
     C.hkV.prototype.$2=function(ctx,box){
-      const row=split.call(this,ctx,box), info=stages.get(this.a.a);
-      if(!info)return row;
+      lastAmpState=this.a;
+      if(Array.isArray(this.a?.d?.e))splitListTemplate=this.a.d.e;
+      if(Number.isFinite(box.b)&&box.b>0)lastBoxWidth=box.b;
+      try{
+        let x=0,r=ctx?.gci?.();
+        while(r){
+          const dx=r.b?.a?.a;
+          if(typeof dx==='number'&&Number.isFinite(dx))x+=dx;
+          r=r.gaa?.(r);
+        }
+        if(x>=100&&x<window.innerWidth-200)editorLeftX=x;
+      }catch{}
+      const info=stages.get(this.a.a);
+      if(!info){
+        const row=split.call(this,ctx,box);
+        if(row instanceof C.jJ)cachedRow=row;
+        return row;
+      }
       const {col,flex,timeline}=info;
-      const template=row instanceof C.jJ?row:info.row;
-      const withPanel=(...kids)=>new C.jJ(template.e,template.f,template.r,template.w,template.x,template.y,template.z,template.as,list(template.c,...kids),null);
-      const below=stage=>info.direct?stage:column(col,list(col.c,expanded(flex,stage),timeline));
-      const original=()=>info.panel?withPanel(info.panel,expanded(flex,below(row))):below(row);
-      if(!enabled||!pair(this.a.d)||!(row instanceof C.jJ)||row.c.length!==2){
+      const singleNow=!!this.a.d&&!supportedSplit(this.a.d);
+      if(this.a.d instanceof C.wY)leftOnly=false;
+      if(enabled&&(singleNow||leftOnly)&&!detached&&!info.direct){
+        const template=info.row||info.shellRow||cachedRow;
+        if(template&&Number.isFinite(box.b)&&box.b>=400&&Number.isFinite(box.d)&&box.d>0){
+          status='timelineRight';
+          timelineFullHeight=true;
+          timelineTargetHeight=box.d;
+          const panelWidth=info.panel?280:0;
+          actual=Math.max(200,Math.min(width,Math.floor(box.b)-200-panelWidth));
+          const leftBox=typeof box.constructor==='function'&&box.constructor!==Object
+            ?new box.constructor(0,actual,box.c,box.d)
+            :{...box,a:0,b:actual};
+          const leftChild=split.call(this,ctx,leftBox);
+          if(leftChild instanceof C.jJ)cachedRow=leftChild;
+          const left=new C.ah(actual,box.d,leftChild,null);
+          const freshTimeline=typeof timeline?.a!=='undefined'?new C.aMT(timeline.a):timeline;
+          const right=expanded(flex,new C.ah(null,box.d,freshTimeline,null));
+          const withRow=(...kids)=>new C.jJ(template.e,template.f,template.r,template.w,template.x,template.y,template.z,template.as,list(template.c,...kids),null);
+          return info.panel?withRow(info.panel,left,right):withRow(left,right);
+        }
+      }
+      const prevFull=timelineFullHeight;
+      timelineFullHeight=false;
+      timelineTargetHeight=0;
+      const row=split.call(this,ctx,box);
+      if(row instanceof C.jJ)cachedRow=row;
+      const template=row instanceof C.jJ?row:info.row||info.shellRow||cachedRow;
+      const tlWidget=prevFull&&typeof timeline?.a!=='undefined'?new C.aMT(timeline.a):timeline;
+      const below=stage=>info.direct?stage:column(col,list(col.c,expanded(flex,stage),tlWidget));
+      const withPanel=(...kids)=>template?new C.jJ(template.e,template.f,template.r,template.w,template.x,template.y,template.z,template.as,list(template.c,...kids),null):below(row);
+      const original=()=>info.panel&&template?withPanel(info.panel,expanded(flex,below(row))):below(row);
+      if(!enabled||!supportedSplit(this.a.d)||!(row instanceof C.jJ)||row.c.length!==this.a.d.e.length){
         scheduleDock();
         status=enabled?'split':'off';return original();
       }
-      const first=row.c[0]?.w?.c, second=row.c[1]?.b;
+      // Rive initially measures every vertical split against the full
+      // editor height. Build nested groups at their final Flutter bounds
+      // so the right column excludes the Timeline, including on resize.
+      const state=this.a;
+      for(let i=0;i<row.c.length;i++){
+        const node=state.d.e[i];
+        if(node instanceof C.wY||!node.e?.length)continue;
+        const builder=state.L(ctx);
+        builder.d.$2=(_,bounds)=>{
+          if(!Number.isFinite(bounds.b)||!Number.isFinite(bounds.d))return originalGroup;
+          node[modern?'a6Q':'a6l'](bounds.b,bounds.d);
+          return state[modern?'bgR':'bfr'](node);
+        };
+        const last=i===row.c.length-1, holder=last?row.c[i]:row.c[i].w;
+        const field=last?'b':'c',originalGroup=holder[field];
+        holder[field]=builder;
+      }
+      const first=row.c[0]?.w?.c;
+      // Preserve every native subtree and divider on the right. Translate
+      // divider coordinates back to the full-width model used by Rive.
+      const remaining=available=>{
+        if(row.c.length===2)return row.c[1].b;
+        const kids=row.c.slice(1),nodes=this.a.d.e;
+        const total=nodes.slice(1).reduce((sum,node)=>sum+node.b,0);
+        const scale=total>0&&Number.isFinite(available)?available/total:1;
+        for(let i=0;i<kids.length-1;i++){
+          const grip=kids[i],resize=grip.CW;
+          const size=nodes[i+1].b*scale,next=nodes[i+2].b*scale;
+          grip.e=grip.at=size;
+          grip.d=Math.min(grip.d,size);
+          grip.c=Math.max(size,size+next-grip.d);
+          grip.CW={$2:px=>resize.$2(px/scale)};
+        }
+        return withPanel(...kids);
+      };
       const currentRoot=this.a.d;
-      if(detached && first && second && !detached.win.closed){
-        if(detached.root===currentRoot){
+      const extra=detached?.keepLayout&&!detached.win.closed?detached:null;
+      const attachExtra=stage=>{
+        if(!extra)return stage;
+        const widget=state[modern?'bgR':'bfr'](extra.leaf);
+        const scene=popupStage(extra,info.stack,widget);
+        return new C.bPf(new C.aG2(extra.view,scene,null,null,null),stage,null);
+      };
+      if(detached && !extra && first && !detached.win.closed){
+        if(detached.leaf===currentRoot.e[0]){
           status='detached';
-          const scene=popupStage(detached,info.stack,detached.second?second:first);
-          return new C.bPf(new C.aG2(detached.view,scene,null,null,null),below(detached.second?first:second),null);
+          const scene=popupStage(detached,info.stack,first);
+          return new C.bPf(new C.aG2(detached.view,scene,null,null,null),below(remaining(box.b)),null);
         }
         scheduleDock();
       }
-      if(info.direct){scheduleDock();return row;}
-      if(!first||!second||!Number.isFinite(box.b)||box.b<(info.panel?980:700)){
-        if(detached)scheduleDock();
-        status='narrow';return original();
+      if(info.direct){if(extra){status='detached';return attachExtra(row);}scheduleDock();return row;}
+      if(!first||!Number.isFinite(box.b)||box.b<(info.panel?980:700)){
+        if(detached&&!extra)scheduleDock();
+        status='narrow';return attachExtra(original());
       }
-      const left=swap?second:first, right=swap?first:second;
+
       // Rive creates a fresh horizontal resize widget for this split. Preserve
       // its hover cursor, grip, gesture recognizer and 2 px end padding.
       const side=row.c[0], gutter=2;
@@ -622,7 +925,7 @@
       }
       const limit=Math.min(2400,Math.floor(box.b)-460-(info.panel?280:0));
       actual=Math.min(width,limit);
-      side.w.c=left;
+      side.w.c=first;
       side.d=200+gutter;       // minimum outer width
       side.c=limit+gutter;     // maximum outer width
       side.e=side.at=actual+gutter; // initial and externally updated size
@@ -633,9 +936,9 @@
           width=actual=Math.min(limit,Math.max(200,Math.round(size)-gutter));
       }};
       side.Q=null; // native double-click reset applies to the original split
-      const main=expanded(flex,below(right));
-      status='active';
-      return info.panel?withPanel(side,info.panel,main):withPanel(side,main);
+      const main=expanded(flex,below(remaining(box.b-actual-gutter-(info.panel?280:0))));
+      status=extra?'detached':'active';
+      return attachExtra(info.panel?withPanel(side,info.panel,main):withPanel(side,main));
     };
     // CanvasKit's bitmap backend shares one raster surface by default.
     // Allocate a second backing surface only for our extra FlutterView, so
@@ -654,7 +957,7 @@
       }
       return prepare.call(this);
     };
-    installed=true;status='off';console.info('Space Side 0.6.8 ready',buildId);
+    installed=true;status='off';console.info('Space Side 0.7.4 ready',buildId);
   }
   // Only watch the current page's versioned Flutter entry script while dart2js
   // initializes its prototypes. No network interception or dynamic code execution.

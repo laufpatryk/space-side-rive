@@ -24,6 +24,8 @@ figure div{display:grid;place-items:center;background:#303540;border-radius:7px;
 #classic{grid-template-areas:"h a b" "h t t";grid-template-columns:74px 1fr 1fr;height:58px}
 #diagram{grid-template-areas:"h l r" "h l t"}
 #diagram.center{grid-template-areas:"l h r" "l h t"}
+#diagram.timeline-right{grid-template-areas:"h l t" "h l t"}
+#diagram.timeline-right #right{display:none}
 #diagram.floating{grid-template-areas:"h l r" "h t r"}
 #diagram.floating #right{margin-left:6px;border-style:dashed}
 #left{grid-area:l}#right{grid-area:r}
@@ -32,10 +34,9 @@ input[type=number]{background:#282c35;padding:6px 8px;width:78px;text-align:righ
 select{background:#282c35;color:inherit;border:none;border-radius:9px;padding:6px 8px;cursor:pointer}
 input[type=range]{width:104px;cursor:pointer;margin:0}
 input[type=checkbox],input[type=radio]{width:17px;height:17px;margin:0;cursor:pointer}
-.radios{display:flex;gap:12px}.radios label{cursor:pointer;padding:3px 4px;gap:6px}
 #info.warn{color:#ffd39c}#info[hidden]{display:none}
 .buttons button{flex:1}#apply{background:#86efd1;color:#10271f;flex:1.45}
-#detach{margin-top:8px;width:100%;padding:8px 13px;background:#252931;border:1px solid #383d48}
+#detach,#independent{margin-top:8px;width:100%;padding:8px 13px;background:#252931;border:1px solid #383d48}
 kbd,small,footer{font:11px system-ui;color:#aeb6c5}
 p{margin:8px 0;min-height:17px;color:#c9cfda;font-size:12px}
 #stage{position:relative}
@@ -63,9 +64,6 @@ h2::after{content:"";height:1px;flex:1;background:#323744}
 #after{color:#86efd1}
 #width,select{background:#252a35;border:1px solid #393f4e;padding:5px 8px}
 #width{font-variant-numeric:tabular-nums}
-.radios{background:#242935;border-radius:9px;padding:2px;gap:2px}
-.radios label{padding:3px 11px;border-radius:7px;color:#c5ccda}
-.radios label:has(:checked){background:#294842;color:#99f6de}
 input[type=radio]{width:14px;height:14px}
 #middle{appearance:none;width:33px;height:19px;border-radius:20px;background:#444c5f;padding:3px}
 #middle::before{content:"";display:block;width:13px;height:13px;border-radius:50%;background:#eef1fa}
@@ -85,11 +83,11 @@ input:disabled,select:disabled{opacity:.55}
 <div id="stage"><div id="controls">
 <section>
 <div class="row"><label for="width" id="widthLabel"></label><input id="range" type="range" min="200" max="2400" step="1" value="600" aria-labelledby="widthLabel"><input id="width" type="number" min="200" max="2400" required value="600"></div>
-<div class="row"><span id="swapLabel"></span><div class="radios" role="radiogroup" aria-labelledby="swapLabel"><label><input id="first" name="side" type="radio" value="1" checked>1</label><label><input id="swap" name="side" type="radio" value="2">2</label></div></div>
 <label><span id="middleLabel"></span><input id="middle" type="checkbox"></label>
 <div class="row"><label for="anchor" id="anchorLabel"></label><select id="anchor"><option value="center"></option><option value="fit"></option><option value="rive"></option></select></div>
 </section>
 <div class="buttons"><button id="apply" aria-describedby="info" disabled></button><button id="off" disabled></button></div>
+<button id="independent" disabled></button>
 <button id="detach" disabled><span id="action"></span><kbd>Ctrl + Shift + F9</kbd></button>
 </div>
 <div id="veil" hidden><div class="card" role="alertdialog" aria-labelledby="noticeTitle" aria-describedby="notice">

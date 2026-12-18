@@ -18,9 +18,9 @@
 <g font-family="Arial,sans-serif" text-anchor="middle" font-size="15" font-weight="bold" fill="#e5eaf4">
  <g transform="translate(20 20)">
   <use xlink:href="#shell"/><text x="198" y="21">Rive</text>
-  <rect x="100" y="30" width="140" height="118" rx="7" fill="#353d50"/>
-  <rect x="246" y="30" width="140" height="118" rx="7" fill="#20433f"/>
-  <text x="118" y="52">1</text><text x="264" y="52" fill="#86efd1">2</text>
+  <rect x="100" y="30" width="140" height="118" rx="7" fill="#20433f"/>
+  <rect x="246" y="30" width="140" height="118" rx="7" fill="#353d50"/>
+  <text x="118" y="52" fill="#86efd1">1</text><text x="264" y="52">2</text>
   <use xlink:href="#art" transform="translate(170 93)"/><use xlink:href="#art" transform="translate(316 93)"/>
   <rect x="100" y="154" width="286" height="42" rx="7" fill="#41365d"/>
   <text x="167" y="180" fill="#deceff">Timeline</text><use xlink:href="#keys" transform="translate(247 175)"/>
@@ -30,7 +30,7 @@
   <use xlink:href="#shell"/><text x="198" y="21">Space Side</text>
   <rect x="100" y="30" width="122" height="166" rx="7" fill="#20433f" stroke="#79edcf" stroke-width="2"/>
   <rect x="228" y="30" width="158" height="118" rx="7" fill="#353d50"/>
-  <text x="118" y="52" fill="#86efd1">2</text><text x="246" y="52">1</text>
+  <text x="118" y="52" fill="#86efd1">1</text><text x="246" y="52">2</text>
   <use xlink:href="#art" transform="translate(161 113)"/><use xlink:href="#art" transform="translate(307 93)"/>
   <rect x="228" y="154" width="158" height="42" rx="7" fill="#41365d"/>
   <text x="270" y="180" fill="#deceff">Timeline</text><use xlink:href="#keys" transform="translate(311 175) scale(.75)"/>

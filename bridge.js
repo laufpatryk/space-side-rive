@@ -7,7 +7,7 @@
     detail:JSON.stringify({op:'anchor',mode:['center','fit','rive'].includes(mode)?mode:'center'})
   }));
   const prefs=layout=>layout&&typeof layout==='object'&&document.dispatchEvent(new CustomEvent(name,{
-    detail:JSON.stringify({op:'prefs',width:layout.width,swap:layout.swap,middle:layout.middle})
+    detail:JSON.stringify({op:'prefs',width:layout.width,middle:layout.middle})
   }));
   chrome.storage.local.get({lang:'pl',anchor:'center',layout:null}).then(data=>{
     language(data.lang);anchor(data.anchor);prefs(data.layout);
@@ -25,7 +25,7 @@
     chrome.runtime.sendMessage({op:'reloadSelf'}).catch(()=>{});
   },true);
   chrome.runtime.onMessage.addListener((message,sender,answer)=>{
-    if(sender.id!==chrome.runtime.id||!['get','set','toggleWindow'].includes(message.op))return;
+    if(sender.id!==chrome.runtime.id||!['get','set','toggleWindow','independent'].includes(message.op))return;
     let data;
     const receive=e=>{try{data=JSON.parse(e.detail);}catch{}};
     document.addEventListener(name+'-reply',receive,{once:true});

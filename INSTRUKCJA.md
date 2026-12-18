@@ -19,10 +19,10 @@
 2. Kliknij ikonę podziału w prawym górnym rogu widoku Space (**Split Editor Right**),
    aby mieć dwa widoki obok siebie. Dopóki nie ma dwóch widoków, panel pokazuje,
    którą ikonę kliknąć.
-3. Kliknij ikonę Space Side. Ustaw szerokość i lewy widok, a potem kliknij **Zastosuj**.
-   Wybierz **Widok po lewej** (domyślnie 1, potem ostatni wybór). Kliknij **Odepnij widok 1** lub **Odepnij widok 2** albo naciśnij
+3. Kliknij ikonę Space Side. Ustaw szerokość, a potem kliknij **Zastosuj**.
+   Kolejne podziały wykonuj po prawej. Aby odpiąć skrajnie lewy widok, kliknij **Odepnij widok 1** albo naciśnij
    `Ctrl + Shift + F9`.
-   Przycisk **Zablokuj widok 1** lub **Zablokuj widok 2** przywraca ten widok do edytora.
+   Przycisk **Zablokuj widok 1** przywraca ten widok do edytora.
 4. **Przywróć** wraca do układu Rive.
 
 ## Aktualizacja
@@ -34,3 +34,7 @@
 ## Usunięcie
 
 Na `chrome://extensions` kliknij **Usuń** na karcie Space Side, a potem odśwież kartę Rive.
+
+## Podział góra–dół
+
+Przeciągnij kartę Space do dolnej krawędzi wybranego widoku. Lewa kolumna korzysta z pełnej wysokości, a prawa z miejsca nad osią czasu. Aby odpiąć lewy widok, pozostaw w lewej kolumnie tylko jeden edytor.
