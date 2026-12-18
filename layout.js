@@ -1,0 +1,672 @@
+(() => {
+  'use strict';
+  const channel = 'rive-side-layout-571';
+  let language='pl';
+  const classes = Object.create(null);
+  const required = ['bPR','bPQ','i9','ah','ll','aMT','fjI','hkV','amp','jJ','Kq','wY','buM','cuX','cuY','aG2','bPf','ajp','ew2','al6','aKu','d1','uq','bh6','d8T','aTX','aSJ','ag5','aU'];
+  // Generated names in the two published Dart builds. Keep the widget logic shared.
+  const nextClasses={"bPR": "bRh", "bPQ": "bRg", "i9": "i3", "ah": "dK", "ll": "lp", "aMT": "aNN", "fjI": "fnd", "hkV": "hpq", "amp": "an2", "jJ": "jP", "Kq": "KH", "wY": "x7", "buM": "bw6", "cuX": "cwA", "cuY": "cwB", "aG2": "aGN", "bPf": "bQG", "ajp": "ak1", "ew2": "ezD", "al6": "alJ", "aKu": "aLi", "d1": "d1", "uq": "uB", "bh6": "big", "d8T": "db4", "aTX": "aUW", "aSJ": "aTH", "ag5": "agE", "aU": "aU"};
+  const nextKeys={"gAB": "gAU", "bV": "aH", "lE": "lN", "sz3": "szl", "apK": "aqt", "b_g": "b0y", "fQ": "fJ", "Pa": "PI", "d_i": "d27", "adJ": "aej", "gah": "gae", "Py": "Q7", "SO": "Tk", "aF": "aP", "d_6": "d1W", "dWt": "dZS", "cY1": "d_N", "b9": "bd", "a5J": "a6d", "cLC": "cOb", "cWy": "cZi", "sMW": "sNk", "sMX": "sNl", "sT9": "sTF", "sTa": "sTG"};
+  const same=names=>Object.fromEntries(names.map(k=>[k,k]));
+  let buildId='',entry='',modern=false,ids=same(required),keys=same(Object.keys(nextKeys)),lookup;
+  const configs = new WeakMap(), stages = new WeakMap();
+  let context, enabled = false, width = 600, swap = true, status = 'loading', actual = 0;
+  let middle=false,outer,model,keyboard;
+  const panels=new WeakMap();
+  function rootNow(){
+    try{const root=model?.[keys.gAB](0);return pair(root)?root:null;}catch{return null;}
+  }
+  let installed = false;
+  let detached=null, issue='';
+  // Rive keeps a moved viewport's artboard fixed in screen space (camera cWy).
+  // For layout changes made here, keep the scene point at the view centre instead.
+  let anchor='center',pendingTimer;
+  const cameras=new Set(),tracked=new WeakSet(),patched=new WeakSet(),pending=new Map();
+  function watchCamera(camera){
+    if(!camera||typeof camera!=='object')return;
+    if(!tracked.has(camera)){tracked.add(camera);cameras.add(new WeakRef(camera));}
+    const proto=Object.getPrototypeOf(camera),origin=proto?.[keys.cWy];
+    if(!proto||patched.has(proto)||typeof origin!=='function')return;
+    patched.add(proto);
+    proto[keys.cWy]=function(...args){
+      const result=origin.apply(this,args);
+      if(pending.size)try{settle(this);}catch(error){pending.delete(this);console.warn('Space Side: view anchor',error);}
+      return result;
+    };
+  }
+  function snapshot(){
+    pending.clear();
+    clearTimeout(pendingTimer);
+    if(anchor==='rive')return;
+    for(const ref of cameras){
+      const camera=ref.deref();
+      if(!camera){cameras.delete(ref);continue;}
+      const size=camera.w,f=camera.f?.a,e=camera.e?.a;
+      if(!(size?.a>0&&size.b>0)||!f||!e)continue;
+      pending.set(camera,{w:size.a,h:size.b,f:[f[4],f[5]],e:[e[4],e[5]]});
+    }
+    // A view that is not painted again keeps Rive's behaviour.
+    if(pending.size)pendingTimer=setTimeout(()=>pending.clear(),1500);
+  }
+  function invert(target,m){
+    const det=m[0]*m[3]-m[1]*m[2];
+    if(!target||!det)return;
+    const k=1/det;
+    target[0]=m[3]*k;target[1]=-m[1]*k;target[2]=-m[2]*k;target[3]=m[0]*k;
+    target[4]=(m[2]*m[5]-m[3]*m[4])*k;target[5]=(m[1]*m[4]-m[0]*m[5])*k;
+  }
+  function settle(camera){
+    const before=pending.get(camera),size=camera.w;
+    if(!before||!(size?.a>0&&size.b>0))return;
+    pending.delete(camera);
+    if(anchor==='fit'&&typeof camera[keys.b_g]==='function'){camera[keys.b_g]();return;}
+    if(size.a===before.w&&size.b===before.h&&camera.f.a[4]===before.f[0]&&camera.f.a[5]===before.f[1])return;
+    const dx=(size.a-before.w)/2,dy=(size.b-before.h)/2;
+    // Same matrices as Rive's fit: displayed (f), target (e) and its inverse (r).
+    camera[keys.sMW](before.f[0]+dx);camera[keys.sMX](before.f[1]+dy);
+    camera[keys.sT9](before.e[0]+dx);camera[keys.sTa](before.e[1]+dy);
+    invert(camera.r?.a,camera.e.a);
+  }
+  function rebuild(){
+    snapshot();
+    try {(outer||context)?.[keys.lE]();} catch {status='refresh';}
+  }
+  function dock(render=true){
+    const d=detached;
+    if(!d)return;
+    detached=null;
+    enabled=d.previous;
+    status=enabled?'waiting':'off';
+    clearInterval(d.timer);
+    d.reset?.();
+    if(!d.win.closed)d.win.close();
+    issue='';
+    if(render)rebuild();
+    // Let Flutter unmount the ViewAnchor before disposing its engine view.
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      try{new classes.cuY(null).$1(d.id);}catch{issue='cleanup';}
+      release(d.texture);
+    }));
+  }
+  function scheduleDock(){
+    const d=detached;
+    if(d)queueMicrotask(()=>{if(detached===d)dock();});
+  }
+  function fallback(){
+    enabled=false;
+    status='unsupported';
+    queueMicrotask(()=>{
+      if(status!=='unsupported')return;
+      dock(false);
+      enabled=false;
+      issue='unsupported';
+      rebuild();
+    });
+  }
+  function release(texture){
+    if(!texture)return;
+    try{
+      texture.f.remove();
+      // The engine pools renderer canvases. Return ours to the live document.
+      if(texture.f.ownerDocument!==document)document.adoptNode(texture.f);
+      texture.v();
+    }catch(error){issue='cleanup';console.warn('Space Side: renderer cleanup',error);}
+  }
+  function popupStage(d,stack,stage){
+    const C=classes;
+    // Same composition as Rive 571's d8T. Both children need tight bounds.
+    // aKu attaches the native canvas and establishes the coordinator's
+    // reference box for stage-to-renderer coordinate conversions.
+    const fill=child=>new C.uq(0,0,0,0,null,null,child,null);
+    const kids=list(stack.c,fill(new C.aKu(d.texture,null)),fill(stage));
+    const layers=new C.d1(stack.e,stack.f,stack.r,stack.w,kids,null);
+    return new C.al6(d.texture,d.win.devicePixelRatio,layers,null);
+  }
+  // A native middle drag starts an editor-wide tool and changes its cursor
+  // overlay. The popup has its own FlutterView without the editor's overlay.
+  // Apply the same translation to its camera, in local CSS pixels, instead.
+  function installPan(d,host){
+    const win=d.win;
+    const setX=modern?'sNk':'sMW',setY=modern?'sNl':'sMX';
+    let pan=null;
+    const consume=e=>{if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();};
+    function finish(){
+      if(!pan)return;
+      const {id,cursor}=pan;
+      pan=null;
+      host.style.cursor=cursor;
+      if(host.hasPointerCapture(id))host.releasePointerCapture(id);
+    }
+    function move(e){
+      const {stage,camera}=d;
+      if(detached!==d||!camera||camera!==pan.camera||stage!==pan.stage)return;
+      const dx=e.clientX-pan.x,dy=e.clientY-pan.y;
+      pan.x=e.clientX;pan.y=e.clientY;
+      if(!dx&&!dy)return;
+      const m=camera.f?.a;
+      if(!m||!Number.isFinite(m[4]+dx)||!Number.isFinite(m[5]+dy)||
+         typeof camera[setX]!=='function'||typeof camera[setY]!=='function')return;
+      camera[setX](m[4]+dx);
+      camera[setY](m[5]+dy);
+      stage[keys.fQ]();stage[keys.Pa]();
+    }
+    win.addEventListener('pointerdown',e=>{
+      const hand=e.button===0&&d.space;
+      if((!hand&&e.button!==1)||!host.contains(e.target)||e.clientY<30)return;
+      if(hand)d.space.used=true;
+      consume(e);
+      finish();
+      pan={id:e.pointerId,mask:hand?1:4,x:e.clientX,y:e.clientY,camera:d.camera,stage:d.stage,cursor:host.style.cursor};
+      host.style.cursor='grabbing';
+      try{host.setPointerCapture(e.pointerId);}catch{/* Window listeners still handle local moves. */}
+      if(d.stage&&d.camera)d.stage[keys.sz3](d.camera);
+    },true);
+    for(const type of ['pointermove','pointerup','pointercancel','lostpointercapture']){
+      win.addEventListener(type,e=>{
+        if(!pan||e.pointerId!==pan.id)return;
+        consume(e);
+        if(type==='pointerup'||(type==='pointermove'&&(e.buttons&pan.mask)))move(e);
+        if(type!=='pointermove'||!(e.buttons&pan.mask))finish();
+      },true);
+    }
+    win.addEventListener('auxclick',e=>{if(e.button===1&&host.contains(e.target))consume(e);},true);
+    win.addEventListener('blur',finish);
+    d.endPan=finish;
+  }
+  function cameraTools(d){
+    const win=d.win,doc=win.document;
+    const bar=doc.createElement('div');
+    bar.style.cssText='position:fixed;top:0;right:0;height:30px;background:#202020;display:flex;align-items:center;gap:3px;padding:0 6px;z-index:10;font:12px system-ui;color:#eee';
+    const zoom=(factor,x,y)=>{
+      const c=d.camera,s=d.stage;
+      if(!c||!s||!Number.isFinite(factor)||factor<=0)return;
+      s[keys.sz3](c);
+      const m=c.e?.a,scale=c.cx;
+      if(!m||!(scale>0))return;
+      const bounds=s[modern?'ga18':'ga0D']();
+      const next=Math.min(bounds.b,Math.max(bounds.a,factor));
+      x??=win.innerWidth/2;y??=(win.innerHeight-30)/2;
+      // Commit the displayed and target matrices together, including during a burst.
+      const k=next/scale;
+      s[modern?'aJy':'aIn'](next,x+(m[4]-x)*k,y+(m[5]-y)*k,c);
+      s[keys.Pa]();
+      d.update();
+    };
+    d.fit=()=>{
+      if(!d.camera)return;
+      d.stage[keys.sz3](d.camera);
+      // Rive may retain the main editor's bounds when focus changes.
+      const camera=d.camera,old=camera.w;
+      camera.w=new classes.aU(win.innerWidth,Math.max(1,win.innerHeight-30));
+      try{camera[keys.b_g]();}finally{camera.w=old;}
+      d.stage[keys.fQ]();d.stage[keys.Pa]();
+      d.update();
+    };
+    function button(label,fn){
+      const b=doc.createElement('button');
+      b.textContent=label;b.style.cssText='font:inherit;color:inherit;background:#333;border:0;border-radius:3px;height:23px;cursor:pointer;padding:0 8px';
+      b.onclick=()=>{b.blur();fn();};bar.append(b);return b;
+    }
+    const minus=button('−',()=>zoom(d.camera?.cx/1.2));
+    const input=doc.createElement('input');
+    input.type='number';input.min='1';input.max='6400';input.setAttribute('aria-label','Zoom (%)');
+    input.style.cssText='background:#141414;color:white;width:54px;border:0;padding:4px;text-align:right';
+    let cancel=false;
+    input.onkeydown=e=>{
+      if(e.key==='Enter'||e.key==='Escape'){
+        e.preventDefault();cancel=e.key==='Escape';input.blur();
+      }
+    };
+    input.onblur=()=>{
+      if(!cancel&&input.value!==''&&input.checkValidity()&&input.valueAsNumber!==lastZoom)
+        zoom(input.valueAsNumber/100);
+      cancel=false;lastZoom=null;d.update();
+    };
+    bar.append(input,'%');
+    const plus=button('+',()=>zoom(d.camera?.cx*1.2));
+    const fit=button('',d.fit),dockButton=button('',dock);
+    d.translate=()=>{
+      const en=language==='en';
+      doc.documentElement.lang=language;
+      doc.title='Space Side · '+(en?'View 2':'Widok 2');
+      fit.textContent=en?'Fit':'Dopasuj';
+      dockButton.textContent=en?'Dock':'Zadokuj';
+      minus.title=en?'Zoom out':'Pomniejsz';
+      plus.title=en?'Zoom in':'Powiększ';
+      fit.title=fit.textContent+' (F)';
+      dockButton.title=dockButton.textContent+' (Ctrl + Shift + F9)';
+    };
+    d.translate();
+    doc.body.append(bar);
+    // Paint may run every frame. Only touch the DOM for a changed percentage.
+    let lastZoom=null;
+    d.update=()=>{
+      if(!d.camera||detached!==d)return;
+      const percent=Math.round(d.camera.cx*100);
+      if(!Number.isFinite(percent)||percent===lastZoom||doc.activeElement===input)return;
+      lastZoom=percent;input.value=String(percent);
+    };
+    win.addEventListener('wheel',e=>{
+      if(!e.ctrlKey)return;
+      e.preventDefault();e.stopImmediatePropagation();
+      if(bar.contains(e.target)||!d.camera)return;
+      const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?win.innerHeight:1);
+      zoom(d.camera.cx*Math.exp(-Math.max(-500,Math.min(500,delta))*.0018),e.clientX,e.clientY-30);
+    },{capture:true,passive:false});
+  }
+  function detach(){
+    if(detached){dock();return;}
+    const currentRoot=rootNow();
+    if(!installed||!currentRoot){issue='split';return;}
+    const C=classes;
+    const win=window.open('','_blank','popup=yes,width=920,height=720,resizable=yes');
+    if(!win){issue='blocked';return;}
+    let id,view,texture;
+    try{
+      const doc=win.document;
+      doc.title='Space Side · Widok 2';
+      doc.body.style.cssText='margin:0;overflow:hidden;background:#191a1f';
+      const host=document.createElement('div');
+      host.style.cssText='position:fixed;inset:0;overflow:hidden';
+      doc.body.appendChild(host);
+      const d={win,previous:enabled,root:currentRoot};
+      installPan(d,host);
+      // Dart's addView returns an id. Retain the matching FlutterView object
+      // only during synchronous registration of this specific host.
+      const manager=C.buM.prototype;
+      const register=manager[keys.d_i];
+      manager[keys.d_i]=function(candidate,options){
+        if(options?.hostElement===host)view=candidate;
+        return register.call(this,candidate,options);
+      };
+      try{id=new C.cuX(null).$1({hostElement:host});}
+      finally{manager[keys.d_i]=register;}
+      if(!view||view.a!==id||!id||!host.querySelector('flutter-view'))throw Error('Missing view');
+      texture=new C.ew2().$0();
+      if(!texture?.f || texture.ax)throw Error('Rive renderer unavailable');
+      Object.assign(d,{view,id,texture});
+      detached=d;
+      enabled=true;
+      cameraTools(d);
+      win.addEventListener('keydown',shortcut,true);
+      // Rive tracks its own modifier state on the original Window.
+      const down=new Map();
+      const typing=e=>e.isComposing||e.target?.isContentEditable||
+        /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName);
+      function forward(type,e){
+        const {key,code,location,ctrlKey,metaKey,shiftKey,altKey,repeat,keyCode}=e;
+        if(type==='keydown')down.set(code,e);else down.delete(code);
+        const target=document.querySelector('flutter-view')||document.body;
+        if(type==='keydown'&&!e.repeat){
+          target.dispatchEvent(new FocusEvent('focusin',{bubbles:true,composed:true,view:window}));
+        }
+        return target.dispatchEvent(new KeyboardEvent(type,{view:window,bubbles:true,
+          cancelable:true,composed:true,key,code,location,ctrlKey,metaKey,shiftKey,
+          altKey,repeat,keyCode,which:keyCode}));
+      }
+      const focus=()=>{
+        if(detached!==d||!d.stage||!d.camera)return;
+        window.dispatchEvent(new FocusEvent('focus',{view:window}));
+        keyboard?.p1?.[modern?'fs':'fw']?.();
+        d.stage[keys.sz3](d.camera);
+      };
+      win.addEventListener('pointerdown',focus,true);
+      // The application shortcut focus tree belongs to the primary Flutter view.
+      host.addEventListener('focusin',e=>e.stopPropagation(),true);
+      host.addEventListener('focusout',e=>e.stopPropagation(),true);
+      win.addEventListener('pointerup',()=>queueMicrotask(()=>{
+        if(detached===d)document.querySelector('flutter-view')?.dispatchEvent(
+          new FocusEvent('focusin',{bubbles:true,composed:true,view:window}));
+      }),true);
+      function reset(){
+        d.space=null;
+        d.endPan();
+        for(const {key,code,location,keyCode} of [...down.values()].reverse())
+          forward('keyup',{key,code,location,keyCode});
+      }
+      d.reset=reset;
+      win.addEventListener('focus',focus);
+      win.addEventListener('blur',reset);
+      for(const type of ['keydown','keyup'])win.addEventListener(type,e=>{
+        if(detached!==d)return;
+        if(type==='keyup'){
+          if(e.code==='Space'&&d.space){
+            const tap=d.space;
+            d.space=null;
+            e.preventDefault();e.stopImmediatePropagation();
+            if(!tap.used&&!typing(e)&&d.stage===tap.scene)tap.play();
+            return;
+          }
+          if(down.has(e.code)){e.stopImmediatePropagation();forward(type,e);}
+          return;
+        }
+        if(typing(e)||e.target?.closest?.('button')||e.defaultPrevented)return;
+        if(e.code==='Space'&&d.space){e.preventDefault();e.stopImmediatePropagation();return;}
+        if(e.code==='KeyF'&&!typing(e)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+          e.preventDefault();if(type==='keydown')d.fit();return;
+        }
+        // Invoke the same editor commands as the stage and history shortcuts.
+        // Flutter routes shortcuts by active view even for synthetic key events.
+        const scene=d.stage,editor=scene?.b;
+        if(e.code==='Space'&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+          const track=editor?.[modern?'bu':'a8']?.a;
+          const toggle=modern?'bfR':'ber',play=modern?'YD':'Y2';
+          if(scene){
+            e.preventDefault();e.stopImmediatePropagation();
+            if(!e.repeat)d.space={scene,used:false,play(){
+              if(editor?.[modern?'bu':'a8']?.a!==track||editor?.at?.a?.[modern?'M':'N'])return;
+              if(typeof track?.[toggle]!=='function'&&typeof track?.[play]!=='function'){
+                forward('keydown',e);forward('keyup',e);return;
+              }
+              if(typeof track[toggle]==='function')track[toggle](!track.ay.gn(0));
+              else {track.ry=false;track[play](!track.Q.gn(0));}
+            }};
+            return;
+          }
+        }
+        const directions=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
+        const dir=directions.indexOf(e.code);
+        if(!typing(e)&&!e.altKey&&scene&&dir>=0&&!e.ctrlKey&&!e.metaKey&&typeof scene[keys.adJ]==='function'){
+          e.preventDefault();e.stopImmediatePropagation();
+          if(type==='keydown'&&scene.c?.a && !(scene.c.a[keys.gah]?.(0) ?? scene.c.a.length===0)){
+            scene[keys.sz3](d.camera);
+            scene[keys.adJ](new C.ag5(dir,e.code.slice(5).toLowerCase()),e.shiftKey?10:1);
+          }
+          return;
+        }
+        if(!typing(e)&&!e.altKey&&(e.ctrlKey||e.metaKey)&&['KeyZ','KeyY'].includes(e.code)&&
+           typeof editor?.Q?.[keys.Py]==='function'&&typeof editor.Q[keys.SO]==='function'){
+          e.preventDefault();e.stopImmediatePropagation();
+          if(type==='keydown'&&!e.repeat){
+            const changed=e.shiftKey||e.code==='KeyY'?editor.Q[keys.SO]():editor.Q[keys.Py]();
+            if(changed)editor[keys.aF]?.[keys.d_6]();
+          }
+          return;
+        }
+        e.stopImmediatePropagation();
+        const accepted=forward(type,e);
+        if(!accepted||e.code==='Tab'||e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();
+      },true);
+      console.info('Space Side 0.6.2: second viewport attached');
+      let scale=win.devicePixelRatio;
+      win.addEventListener('resize',()=>{
+        if(detached!==d)return;
+        view[keys.dWt](null);
+        if(scale!==win.devicePixelRatio){scale=win.devicePixelRatio;rebuild();}
+      });
+      issue='';
+      const close=()=>{if(detached===d)dock();};
+      win.addEventListener('pagehide',close,{once:true});
+      // pagehide is primary. Poll only as a fallback for a lost window.
+      d.timer=setInterval(()=>{if(win.closed)close();},2000);
+      rebuild();
+      if(status==='refresh')throw Error('Missing editor context');
+    }catch(error){
+      if(detached?.win===win){
+        const d=detached;
+        detached=null;clearInterval(d.timer);d.reset?.();
+        enabled=d.previous;status=enabled?'waiting':'off';
+        rebuild();
+      }
+      if(id)try{new C.cuY(null).$1(id);}catch{}
+      release(texture);
+      win.close();issue='failed';console.warn('Space Side: could not create Flutter view',error);
+    }
+  }
+  function shortcut(e){
+    if(e.ctrlKey&&e.shiftKey&&e.code==='F8'&&!e.repeat&&installed&&!detached){
+      e.preventDefault();e.stopPropagation();
+      enabled=!enabled||middle!==e.altKey;middle=e.altKey;issue='';status=enabled?'waiting':'off';rebuild();return;
+    }
+    if(e.ctrlKey&&!e.altKey&&e.shiftKey&&e.code==='F9'&&!e.repeat&&installed){
+      e.preventDefault();e.stopPropagation();detach();
+    }
+  }
+  window.addEventListener('keydown',shortcut,true);
+  window.addEventListener('pagehide',()=>{if(detached)detached.win.close();});
+  function notify(){
+    document.dispatchEvent(new CustomEvent(channel+'-reply', {
+      detail: JSON.stringify({buildId,middle,ready:!!rootNow(),enabled,width,swap,status,actual,detached:!!detached,issue})
+    }));
+  }
+  document.addEventListener(channel, event => {
+    let v;
+    try { v = JSON.parse(event.detail); } catch { return; }
+    if(v?.op==='language'){
+      language=v.lang==='en'?'en':'pl';
+      if(detached&&!detached.win.closed)detached.translate?.();
+      return;
+    }
+    if(v?.op==='anchor'){
+      anchor=['center','fit','rive'].includes(v.mode)?v.mode:'center';
+      if(anchor==='rive')pending.clear();
+      return;
+    }
+    if(v?.op==='toggleWindow')detach();
+    if(v?.op==='set'&&installed&&v.enabled===false){
+      dock(false);
+      enabled=false;actual=0;status='off';issue='';rebuild();
+    }else if(v?.op==='set'&&installed&&!detached&&v.enabled===true&&
+       typeof v.swap === 'boolean' && Number.isInteger(v.width) && v.width>=200 && v.width<=2400){
+      issue='';
+      middle=!!v.middle; width=v.width; swap=v.swap; enabled=v.enabled; actual=0;
+      status=enabled?'waiting':'off';
+      rebuild();
+    }
+    notify();
+  });
+  // Dart lists carry runtime type information under a symbol. Keep it when
+  // creating a fresh list so widgets retained by Flutter never change in place.
+  function list(template, ...items){
+    for(const key of Object.getOwnPropertySymbols(template))
+      Object.defineProperty(items,key,Object.getOwnPropertyDescriptor(template,key));
+    return items;
+  }
+  function column(c,kids){
+    return new classes.ll(c.e,c.f,c.r,c.w,c.x,c.y,c.z,c.as,kids,null);
+  }
+  function expanded(model,child){return new classes.i9(1,model.r,child,null);}
+  function pair(root){
+    return root instanceof classes.Kq && root.e?.length===2 &&
+      root.e.every(x=>x instanceof classes.wY);
+  }
+  function install(){
+    const C=classes;
+    const build=C.bPR.prototype.L, viewport=C.fjI.prototype.$3, split=C.hkV.prototype.$2;
+    if(!String(build).includes('new A.'+ids.aMT+'(')||!String(viewport).includes(modern?'A.iIz(':'A.iD6(')||
+       !String(split).includes(modern?'q.bgR(q.d)':'q.bfr(q.d)')){status='unsupported';return;}
+    const shell=C.d8T.prototype.$3;
+    const paint=C.bh6.prototype[keys.cY1],prepare=C.ajp.prototype[keys.a5J];
+    if(![shell,paint,prepare,C.buM.prototype[keys.d_i],C.cuX.prototype.$1,
+         C.cuY.prototype.$1,C.ew2.prototype.$0].every(fn=>typeof fn==='function')){
+      status='unsupported';return;
+    }
+    C.d8T.prototype.$3=function(a,...rest){
+      const widget=shell.call(this,a,...rest);
+      const row=widget?.b?.c?.e?.c?.[1]?.b?.c?.[1]?.b;
+      const panel=row?.c?.[0],editor=row?.c?.[1]?.b;
+      if(editor instanceof C.bPR && (panel instanceof C.aTX||panel instanceof C.aSJ)){
+        const q=editor.c[keys.bV];
+        outer=a;model=q;keyboard=this.a?.a?.c;panels.delete(q);
+        if(middle&&enabled&&!detached&&rootNow()){
+          panels.set(q,{panel,row});
+          row.c=list(row.c,...row.c.slice(1));
+        }
+      }
+      return widget;
+    };
+    C.bh6.prototype[keys.cY1]=function(texture){
+      watchCamera(this[keys.b9]);
+      const d=detached;
+      if(d&&texture===d.texture&&this.a0&&this[keys.b9]){
+        d.stage=this.a0;d.camera=this[keys.b9];
+        d.update();
+        if(!d.fitted&&d.camera.w?.a>0&&d.camera.w.b>0){
+          d.fitted=true;
+          requestAnimationFrame(()=>{
+            if(detached!==d||d.win.closed||d.root!==rootNow())return;
+            keyboard?.p1?.[modern?'fs':'fw']?.();
+            d.fit();
+          });
+        }
+      }
+      return paint.call(this,texture);
+    };
+    C.bPR.prototype.L=function(a){
+      const stack=build.call(this,a);
+      context=a;
+      const q=this.c?.[keys.bV];
+      if(!q||typeof q[keys.gAB]!=='function')return stack;
+      model=q;configs.delete(q);
+      if(!enabled){status='off';return stack;}
+
+      try{
+        const col=stack.c[1], kids=col.c, flex=kids[0], timeline=kids[1];
+        if(!(col instanceof C.ll)||kids.length!==3||!(flex instanceof C.i9)||
+           !(flex.b instanceof C.bPQ)||!(timeline instanceof C.aMT))throw Error();
+        const root=q[keys.gAB](0);
+        if(detached&&(detached.root!==root||!pair(root)))scheduleDock();
+        if(!pair(root)){
+          if(panels.has(q)){panels.delete(q);queueMicrotask(rebuild);}
+          status='split';return stack;
+        }
+        // Recreate the viewport host instead of editing the application's shared const.
+        const host=expanded(flex,new C.bPQ(null));
+        // A direct pop-out keeps the original timeline in its own slot. Never
+        // reparent it and attach a new FlutterView in the same build.
+        const direct=!!detached&&!detached.previous;
+        const replacement=column(col,direct?list(kids,host,timeline,kids[2]):list(kids,host,kids[2]));
+        configs.set(q,{...panels.get(q),timeline,flex,col,stack,direct});
+        stack.c[1]=replacement;
+        status='waiting';
+      }catch{fallback();configs.delete(q);}
+      return stack;
+    };
+    C.fjI.prototype.$3=function(...args){
+      const panel=viewport.apply(this,args), data=configs.get(this.a);
+      if(data){
+        const widget=panel?.d?.c?.[0]?.b;
+        if(widget instanceof C.amp)stages.set(widget,data);
+        else fallback();
+      }
+      return panel;
+    };
+    C.hkV.prototype.$2=function(ctx,box){
+      const row=split.call(this,ctx,box), info=stages.get(this.a.a);
+      if(!info)return row;
+      const {col,flex,timeline}=info;
+      const template=row instanceof C.jJ?row:info.row;
+      const withPanel=(...kids)=>new C.jJ(template.e,template.f,template.r,template.w,template.x,template.y,template.z,template.as,list(template.c,...kids),null);
+      const below=stage=>info.direct?stage:column(col,list(col.c,expanded(flex,stage),timeline));
+      const original=()=>info.panel?withPanel(info.panel,expanded(flex,below(row))):below(row);
+      if(!enabled||!pair(this.a.d)||!(row instanceof C.jJ)||row.c.length!==2){
+        scheduleDock();
+        status=enabled?'split':'off';return original();
+      }
+      const first=row.c[0]?.w?.c, second=row.c[1]?.b;
+      const currentRoot=this.a.d;
+      if(detached && first && second && !detached.win.closed){
+        if(detached.root===currentRoot){
+          status='detached';
+          const scene=popupStage(detached,info.stack,second);
+          return new C.bPf(new C.aG2(detached.view,scene,null,null,null),below(first),null);
+        }
+        scheduleDock();
+      }
+      if(info.direct){scheduleDock();return row;}
+      if(!first||!second||!Number.isFinite(box.b)||box.b<(info.panel?980:700)){
+        if(detached)scheduleDock();
+        status='narrow';return original();
+      }
+      const left=swap?second:first, right=swap?first:second;
+      // Rive creates a fresh horizontal resize widget for this split. Preserve
+      // its hover cursor, grip, gesture recognizer and 2 px end padding.
+      const side=row.c[0], gutter=2;
+      if(side.as!=null||side.r?.b!=='end'||side.f?.b!=='horizontal'||
+         typeof side.CW?.$2!=='function'){
+        status='unsupported';return original();
+      }
+      const limit=Math.min(2400,Math.floor(box.b)-460-(info.panel?280:0));
+      actual=Math.min(width,limit);
+      side.w.c=left;
+      side.d=200+gutter;       // minimum outer width
+      side.c=limit+gutter;     // maximum outer width
+      side.e=side.at=actual+gutter; // initial and externally updated size
+      // The widget relayouts itself during drag. Avoid a second rebuild or
+      // writing the temporary width back to Rive's original split ratios.
+      side.CW={$2(size){
+        if(enabled && Number.isFinite(size))
+          width=actual=Math.min(limit,Math.max(200,Math.round(size)-gutter));
+      }};
+      side.Q=null; // native double-click reset applies to the original split
+      const main=expanded(flex,below(right));
+      status='active';
+      return info.panel?withPanel(side,info.panel,main):withPanel(side,main);
+    };
+    // CanvasKit's bitmap backend shares one raster surface by default.
+    // Allocate a second backing surface only for our extra FlutterView, so
+    // concurrent frames of different sizes cannot resize each other.
+    const pool=new WeakMap();
+    C.ajp.prototype[keys.a5J]=function(){
+      const renderer=this,view=this.a,manager=this.w;
+      if(detached && view===detached.view && !Object.hasOwn(manager,'spaceSide')){
+        let second=pool.get(manager);
+        if(!second){
+          second=Object.create(manager);second.spaceSide=true;
+          second.b=manager[keys.cLC]();
+          pool.set(manager,second);
+        }
+        renderer.w=second;
+      }
+      return prepare.call(this);
+    };
+    installed=true;status='off';console.info('Space Side 0.6.2 ready',buildId);
+  }
+  // Only watch the current page's versioned Flutter entry script while dart2js
+  // initializes its prototypes. No network interception or dynamic code execution.
+  const nativeSet=Object.setPrototypeOf;
+  let done=false;
+  function restore(){
+    if(Object.setPrototypeOf===collect)Object.setPrototypeOf=nativeSet;
+  }
+  function collect(proto,parent){
+    const value=nativeSet(proto,parent);
+    const name=Object.getOwnPropertyDescriptor(proto,'constructor')?.value?.name;
+    if(!done && lookup.has(name) && document.currentScript?.src===entry){
+      classes[lookup.get(name)]=proto.constructor;
+      if(required.every(n=>classes[n])){
+        done=true;restore();
+        try{install();}catch{status='unsupported';}
+      }
+    }
+    return value;
+  }
+  const watch = new MutationObserver(records=>{
+    for(const rec of records)for(const el of rec.addedNodes){
+      if(el.tagName!=='SCRIPT'||!el.src)continue;
+      const url=new URL(el.src,location.href);
+      if(url.origin!==location.origin||url.pathname!=='/main.dart.js')continue;
+      watch.disconnect();
+      buildId=url.searchParams.get('v')||'unknown';
+      modern=buildId==='gh1-2';
+      if(modern){ids=nextClasses;keys=nextKeys;}
+      lookup=new Map(required.map(k=>[ids[k],k]));
+      entry=url.href;
+      if((!modern&&buildId!=='571')||Object.setPrototypeOf!==nativeSet){status='unsupported';return;}
+      Object.setPrototypeOf=collect;
+      const end=()=>{
+        restore();if(!done)status='unsupported';
+        el.removeEventListener('load',end);
+        el.removeEventListener('error',end);
+        clearTimeout(timeout);
+      };
+      el.addEventListener('load',end,{once:true});
+      el.addEventListener('error',end,{once:true});
+      const timeout=setTimeout(end,30000);
+      return;
+    }
+  });
+  watch.observe(document,{subtree:true,childList:true});
+})();
+
+

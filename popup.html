@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<title>Space Side</title>
+<style>
+*{box-sizing:border-box}body{margin:0;width:374px;background:#17191e;color:#f5f6fa;font:13px/1.4 system-ui;padding:16px 18px 12px;color-scheme:dark}
+header,label,footer,.row,nav,.buttons,#detach{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:19px;letter-spacing:-.5px;margin:0 auto 0 0}svg{color:#86efd1}
+button,input,select{font:inherit;accent-color:#86efd1;border:none;border-radius:6px}
+button{color:inherit;background:#30343e;font-weight:600;cursor:pointer;padding:9px}
+button:hover:enabled{filter:brightness(1.16)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid #87cabd;outline-offset:2px}
+nav{background:#242730;border-radius:7px;gap:2px;padding:3px}
+nav button{background:transparent;color:#aeb6c5;padding:4px 10px;font-size:12px}
+nav [aria-pressed=true]{background:#414755;color:white}
+h2{font-size:12px;font-weight:550;margin:12px 0 6px;color:#c5cad6}
+figure{margin:0;display:grid;gap:3px;grid-template-rows:1fr 22px;height:80px;font-size:11px}
+figure div{display:grid;place-items:center;background:#303540;border-radius:4px;white-space:nowrap;min-width:0}
+.hier{background:#242730;color:#bbc3d2;grid-area:h}
+.one{grid-area:a}.two{grid-area:b;background:#1f3b38;color:#8ef1d4;border:1px solid #39675f}
+.time{grid-area:t;background:#352f49;color:#d0c4fa}
+#classic{grid-template-areas:"h a b" "h t t";grid-template-columns:74px 1fr 1fr;height:69px}
+#diagram{grid-template-areas:"h l r" "h l t"}
+#diagram.center{grid-template-areas:"l h r" "l h t"}
+#diagram.floating{grid-template-areas:"h l r" "h t r"}
+#diagram.floating .two{margin-left:6px;border-style:dashed}
+#left{grid-area:l}#right{grid-area:r}
+section{margin:14px 0;display:grid;gap:10px}
+input[type=number]{background:#282c35;padding:6px 8px;width:78px;text-align:right}
+select{background:#282c35;color:inherit;border:none;border-radius:6px;padding:6px 8px;cursor:pointer}
+input[type=range]{width:104px;cursor:pointer;margin:0}
+input[type=checkbox],input[type=radio]{width:17px;height:17px;margin:0;cursor:pointer}
+.radios{display:flex;gap:12px}.radios label{cursor:pointer;padding:3px 4px;gap:6px}
+#info.warn{color:#ffd39c}#retry{font-size:12px;padding:4px 8px;margin:-4px 0 9px}
+.buttons button{flex:1}#apply{background:#86efd1;color:#10271f;flex:1.45}
+#detach{margin-top:8px;width:100%;padding:9px 13px;background:#252931;border:1px solid #383d48}
+kbd,small,footer{font:11px system-ui;color:#aeb6c5}
+p{margin:10px 0;min-height:34px;color:#c9cfda;font-size:12px}
+footer{padding-top:10px;border-top:1px solid #30333b}footer b{font-weight:550;color:#d7dce5}
+</style>
+<header><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M10 3V21M10 15H22"/></svg><h1>Space Side</h1><nav><button id="pl" lang="pl" aria-label="Polski">PL</button><button id="en" lang="en" aria-label="English">EN</button></nav></header>
+<h2 id="before"></h2>
+<figure id="classic" aria-labelledby="before"><div class="hier">Hierarchy</div><div class="one"></div><div class="two"></div><div class="time">Timeline</div></figure>
+<h2 id="after"></h2>
+<figure id="diagram" aria-labelledby="after"><div class="hier">Hierarchy</div><div id="left"></div><div id="right"></div><div class="time">Timeline</div></figure>
+<section>
+<div class="row"><label for="width" id="widthLabel"></label><input id="range" type="range" min="200" max="2400" step="1" value="600" aria-labelledby="widthLabel"><input id="width" type="number" min="200" max="2400" required value="600"></div>
+<div class="row"><span id="swapLabel"></span><div class="radios" role="radiogroup" aria-labelledby="swapLabel"><label><input id="first" name="side" type="radio" value="1">1</label><label><input id="swap" name="side" type="radio" value="2" checked>2</label></div></div>
+<label><span id="middleLabel"></span><input id="middle" type="checkbox"></label>
+<div class="row"><label for="anchor" id="anchorLabel"></label><select id="anchor"><option value="center"></option><option value="fit"></option><option value="rive"></option></select></div>
+</section>
+<div class="buttons"><button id="apply" aria-describedby="info" disabled></button><button id="off" disabled></button></div>
+<button id="detach" disabled><span id="action"></span><kbd>Ctrl + Shift + F9</kbd></button>
+<p id="info" role="status">Sprawdzam kartę Rive…</p>
+<button id="retry" hidden></button>
+<footer><span>Design by <b>BetterWeb Patryk Lauf</b></span><small id="build"></small></footer>
+<script src="popup.js"></script>
+</html>
