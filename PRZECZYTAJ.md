@@ -16,7 +16,7 @@ Space Side dodaje boczną kolumnę na całą wysokość i dodatkowe okno edycji 
 
 ![Panel rozszerzenia z wybranym układem Space Side](docs/panel-pl.png)
 
-Trzy ikony na pasku Rive pozwalają dodać lub usunąć lewy widok, przenieść Hierarchy oraz otworzyć lub zamknąć dodatkowe okno. [Instrukcja](INSTRUKCJA.md) opisuje podział widoków, reset i aktualizację.
+Trzy ikony na pasku Rive pozwalają przenieść obecny widok na lewo lub utworzyć nowy, przenieść Hierarchy oraz otworzyć lub zamknąć dodatkowe okno. [Instrukcja](INSTRUKCJA.md) opisuje podział widoków, reset i aktualizację.
 
 ## Skróty
 
@@ -46,7 +46,7 @@ Rozszerzenie działa w domenie `editor.rive.app`. Tworzy drugi widok Flutter w t
 
 - `layout.js` zmienia układ i obsługuje dodatkowe okno.
 - `bridge.js` łączy pasek narzędzi, ustawienia i edytor. `reload.js` odpowiada za przeładowanie rozszerzenia.
-- `popup.html`, `popup.css` i `popup.js` tworzą panel. W `_locales/` znajdują się opisy rozszerzenia.
+- `popup.html`, `popup.css` i `popup.js` tworzą panel. Chrome wyświetla angielski opis z `manifest.json`.
 
 ## Współtwórcy
 

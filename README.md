@@ -16,7 +16,7 @@ Space Side adds a full-height side column and an extra editing window to the [Ri
 
 ![Space Side panel with the side layout selected](docs/panel-en.png)
 
-The three controls on the Rive toolbar add or remove a left view, move Hierarchy and toggle the extra window. The [user guide](INSTRUCTION.md) covers splitting, resetting and updating.
+The three controls on the Rive toolbar move an existing view or create a new one on the left, move Hierarchy and toggle the extra window. The [user guide](INSTRUCTION.md) covers splitting, resetting and updating.
 
 ## Keyboard shortcuts
 
@@ -46,7 +46,7 @@ The extension runs on `editor.rive.app`. It creates a second Flutter view in the
 
 - `layout.js` extends the editor layout and handles the extra window.
 - `bridge.js` connects the toolbar, settings and editor. `reload.js` handles extension reloads.
-- `popup.html`, `popup.css` and `popup.js` implement the panel. `_locales/` contains the extension descriptions.
+- `popup.html`, `popup.css` and `popup.js` implement the panel. Chrome shows the English description from `manifest.json`.
 
 ## Contributors
 

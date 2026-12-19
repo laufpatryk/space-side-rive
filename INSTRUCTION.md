@@ -16,7 +16,7 @@
 
 1. Open a project in **Animate**. Click the extension icon in Chrome.
 2. Select **Space Side layout**. Changes apply immediately. With one view, the timeline fills the right column. With multiple columns, it sits below the right views.
-3. Drag the vertical divider to set the width. Enable **Hierarchy between views** when there are two columns of views.
+3. With two view columns, drag the divider to adjust their width. With one view, use **Hierarchy between view and timeline**.
 4. Choose **Open extra window** for a second monitor. If Chrome blocks it, click inside Rive and press `Ctrl + Shift + F9`. Use **Fit** or `F` to bring the artboard into view.
 5. Choose **Classic Rive layout** to restore the native arrangement. **Reset** also closes the extra window, restores the toolbar and resets the column settings. Language, contrast and text size are separate preferences.
 
@@ -24,8 +24,8 @@
 
 The icons appear when the editor is ready. Hide them with **Rive toolbar controls** in the panel.
 
-- **Left view** — Click + to create a new left view while keeping existing divisions on the right. Click − to remove the added view. If the left column contains a group or extra tabs, the button can return to the classic layout while preserving those views.
-- **Hierarchy** — Move the column between views. This control is disabled when there is no second column of views.
+- **Left view button (+)** — Choose **Use existing** to move the first view left without adding a view. Click again to restore the classic layout. **Create new** (default) adds a view on the left while keeping existing divisions on the right. Click − to remove the added view. If the left column contains a group or extra tabs, the button can return to the classic layout while preserving those views.
+- **Hierarchy** — Move the column between views. Closing the last view above the timeline keeps Hierarchy between the left view and the full-height timeline.
 - **Extra window** — Open or close an additional view of the same project.
 
 Use Rive’s split control inside a view, or drag a Space tab to the bottom edge to stack views. To adjust text size, choose one of the three A buttons (14, 16 or 18 px). **High contrast** changes the panel only.

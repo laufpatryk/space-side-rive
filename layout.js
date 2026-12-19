@@ -408,7 +408,7 @@
         const accepted=forward(type,e);
         if(!accepted||e.code==='Tab'||e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();
       },true);
-      console.info('Space Side 0.8.3: viewport attached');
+      console.info('Space Side 0.8.5: viewport attached');
       let scale=win.devicePixelRatio;
       win.addEventListener('resize',()=>{
         if(detached!==d)return;
@@ -437,7 +437,7 @@
   function shortcut(e){
     if(e.ctrlKey&&e.shiftKey&&e.code==='F8'&&!e.repeat&&installed){
       e.preventDefault();e.stopPropagation();
-      enabled=!enabled||middle!==e.altKey;middle=e.altKey;if(!enabled)leftOnly=false;issue='';status=enabled?'waiting':'off';rebuild();return;
+      enabled=!enabled||middle!==e.altKey;middle=e.altKey;if(!enabled){leftOnly=false;addedSide=null;}issue='';status=enabled?'waiting':'off';rebuild();return;
     }
     if(e.ctrlKey&&e.shiftKey&&e.code==='F9'&&!e.repeat&&installed){
       e.preventDefault();e.stopPropagation();detach();
@@ -480,7 +480,8 @@
     const rightEnd=Math.max(splitX+80,window.innerWidth-edgeX());
     return x>=splitX+16&&x<=rightEnd&&y>=76&&y<=window.innerHeight*0.65;
   }
-  const createdSides=new WeakSet(), editorStates=new WeakMap();
+  let addedSide=null;
+  const editorStates=new WeakMap();
   function stateFor(root){
     if(!installed||!root)return null;
     // Other split widgets also run the builder and can overwrite lastAmpState.
@@ -489,22 +490,18 @@
   }
   function removeLeft(){
     const root=rootNow(),leaf=root?.e[0],st=stateFor(root);
-    if(!enabled||!st||!createdSides.has(leaf)||leftOnly||leaf.ay?.a?.a?.a>1)return;
+    if(!enabled||!st||!leaf||leaf!==addedSide||leftOnly||leaf.ay?.a?.a?.a>1)return;
     const next=firstLeaf(root.e[1]);
     if(!next)return;
     model?.[modern?'sqG':'srp']?.(next);
     st[modern?'dKV':'dHM'](leaf);
-    createdSides.delete(leaf);
+    addedSide=null;
   }
   function addLeft(){
     const root=editorRoot(),st=stateFor(root);
     if(!installed||enabled||!root||!st?.c||st.d!==root||!classes.splitLeft)return;
     const source=firstLeaf(root);
     if(!source)return;
-    if(root.e?.[0]===source&&createdSides.has(source)){
-      enabled=true;leftOnly=false;issue='';status='waiting';rebuild();
-      return;
-    }
     suppressAutoLeft=true;
     try{
       if(root===source){
@@ -521,7 +518,7 @@
         st.a.x.$1(group);
         st.a.w.$0();
       }
-      createdSides.add(firstLeaf(st.d));
+      addedSide=firstLeaf(st.d);
       enabled=true;leftOnly=false;issue='';status='waiting';
       rebuild();
     }finally{ suppressAutoLeft=false; }
@@ -612,7 +609,7 @@
     const hasView=!!cur;
     const isSingle=hasView&&!rootNow();
     document.dispatchEvent(new CustomEvent(channel+'-reply', {
-      detail: JSON.stringify({buildId,middle,editorReady:!!mounted,canAdd:!!(classes.splitLeft&&mounted),ready:!!rootNow(),single:isSingle||(enabled&&leftOnly),independent:!!detached?.keepLayout,grouped:!!rootNow()?.e[0]?.e?.length,enabled,width,status,actual,detached:!!detached,count:rootNow()?.e.length||(hasView?1:0),issue})
+      detail: JSON.stringify({buildId,middle,canRemove:!!(enabled&&addedSide&&cur?.e?.[0]===addedSide&&!leftOnly&&!(addedSide.ay?.a?.a?.a>1)),editorReady:!!mounted,canAdd:!!(classes.splitLeft&&mounted),ready:!!rootNow(),single:isSingle||(enabled&&leftOnly),independent:!!detached?.keepLayout,grouped:!!rootNow()?.e[0]?.e?.length,enabled,width,status,actual,detached:!!detached,count:rootNow()?.e.length||(hasView?1:0),issue})
     }));
   }
   document.addEventListener(channel, event => {
@@ -642,6 +639,7 @@
       detach();
     }
     if(v?.op==='set'&&installed&&v.enabled===false){
+      addedSide=null;
       enabled=false;leftOnly=false;timelineFullHeight=false;timelineTargetHeight=0;actual=0;status='off';issue='';rebuild();
     }else if(v?.op==='set'&&installed&&v.enabled===true&&Number.isInteger(v.width)&&v.width>=200&&v.width<=2400){
       issue='';
@@ -787,7 +785,7 @@
         const q=editor.c[keys.bV];
         outer=a;model=q;keyboard=this.a?.a?.c;panels.delete(q);
         if(row instanceof C.jJ){shellRows.set(q,row);cachedRow=row;}
-        if(middle&&enabled&&!leftOnly&&(!detached||detached.keepLayout)&&supportedSplit(q[keys.gAB](0))){
+        if(middle&&enabled&&(!detached||detached.keepLayout)&&q[keys.gAB](0)&&row instanceof C.jJ){
           panels.set(q,{panel,row});
           row.c=list(row.c,...row.c.slice(1));
         }
@@ -920,7 +918,7 @@
       if(this.a.d instanceof C.wY)leftOnly=false;
       if(enabled&&(singleNow||leftOnly)&&!info.direct){
         const template=info.row||info.shellRow||cachedRow;
-        if(template&&Number.isFinite(box.b)&&box.b>=400&&Number.isFinite(box.d)&&box.d>0){
+        if(template&&Number.isFinite(box.b)&&box.b>=(info.panel?680:400)&&Number.isFinite(box.d)&&box.d>0){
           status='timelineRight';
           timelineFullHeight=true;
           timelineTargetHeight=box.d;
@@ -935,7 +933,7 @@
           const freshTimeline=typeof timeline?.a!=='undefined'?new C.aMT(timeline.a):timeline;
           const right=expanded(flex,new C.ah(null,box.d,freshTimeline,null));
           const withRow=(...kids)=>new C.jJ(template.e,template.f,template.r,template.w,template.x,template.y,template.z,template.as,list(template.c,...kids),null);
-          return attachExtra(info.panel?withRow(info.panel,left,right):withRow(left,right));
+          return attachExtra(info.panel?withRow(left,info.panel,right):withRow(left,right));
         }
       }
       const prevFull=timelineFullHeight;
@@ -1031,7 +1029,7 @@
       }
       return prepare.call(this);
     };
-    installed=true;status='off';console.info('Space Side 0.8.3 ready',buildId);
+    installed=true;status='off';console.info('Space Side 0.8.5 ready',buildId);
   }
   // Only watch the current page's versioned Flutter entry script while dart2js
   // initializes its prototypes. No network interception or dynamic code execution.

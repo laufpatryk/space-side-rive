@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
   "name": "Space Side • Rive Web",
-  "description": "__MSG_description__",
+  "description": "Arrange Rive views beside the timeline, move Hierarchy between columns and open an extra window with a shared timeline.",
   "default_locale": "en",
   "permissions": ["storage"],
   "host_permissions": ["https://editor.rive.app/*"],
-  "version": "0.8.3",
+  "version": "0.8.5",
   "background": { "service_worker": "reload.js" },
   "icons": {"16": "icons/icon16.png", "24": "icons/icon24.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png"},
   "action": { "default_icon": {"16": "icons/icon16.png", "24": "icons/icon24.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png"}, "default_popup": "popup.html", "default_title": "Space Side" },

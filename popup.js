@@ -7,8 +7,12 @@ const strings={
   after:['Układ Space Side','Space Side layout'],
   view:['Widok','View'],
   reloadPage:['Odśwież stronę','Reload page'],
-  timelineRight:['Widok zajmuje lewą kolumnę, a Timeline prawą na całą wysokość.','The view fills the left column and the timeline fills the right column.'],
-  singleReady:['Wybierz układ Space Side, aby ustawić widok po lewej i Timeline po prawej.','Select Space Side layout to place the view on the left and timeline on the right.'],
+  timelineRight:['Oś czasu zajmuje całą prawą kolumnę.','The timeline fills the right column.'],
+  singleReady:['Wybierz Space Side, aby przenieść oś czasu na prawo.','Select Space Side to move the timeline to the right.'],
+  leftLabel:['Lewy widok (+)','Left view button (+)'],
+  reuse:['Użyj obecnego','Use existing'],
+  create:['Utwórz nowy','Create new'],
+  middleSingle:['Hierarchy między widokiem a osią czasu','Hierarchy between view and timeline'],
   middleLabel:['Hierarchy między widokami','Hierarchy between views'],
   widgetLabel:['Widget na pasku Rive','Rive toolbar controls'],
   reset:['Reset','Reset'],
@@ -40,17 +44,18 @@ const strings={
   titleConnection:['Brak połączenia z Rive','No connection to Rive'],
   titleUnsupported:['Nieobsługiwana wersja Rive','Unsupported Rive version']
 };
+let reuseView=false;
 let lang='pl',highContrast=false,fontSize='md',savedWidth=600,state={status:'loading'},tab,timer,request=0,retries=0;
 get('build').textContent='v'+chrome.runtime.getManifest().version;
 const t=k=>(strings[k]||strings.refresh)[lang==='en'?1:0];
 const isRive=target=>target?.url?.startsWith('https://editor.rive.app/')&&!target.pendingUrl;
 let reloadFailed=false;
-function updateOverflow(){
-  const needScroll=document.body.scrollHeight>window.innerHeight+2;
-  document.documentElement.style.overflowY=needScroll?'auto':'hidden';
-}
 function draw(){
-  const center=!state.single&&middle.checked;
+  const center=middle.checked;
+  get('middleLabel').textContent=t(state.single?'middleSingle':'middleLabel');
+  get('leftLabel').closest('section').hidden=!showWidget.checked;
+  get('reuse').setAttribute('aria-pressed',String(reuseView));
+  get('create').setAttribute('aria-pressed',String(!reuseView));
   const left=get('left'),right=get('right');
   left.className='one';right.className='two';
   for(const [cls,n] of [['one',1],['two',2]])
@@ -98,22 +103,20 @@ function draw(){
   extraWindow.classList.toggle('open',!!state.detached);
   extraWindow.disabled=blocked||(!state.detached&&!hasView);
 
-  const isDefault=!state.enabled&&!state.detached&&!middle.checked&&showWidget.checked;
+  const isDefault=!state.enabled&&!state.detached&&!middle.checked&&showWidget.checked&&!reuseView;
   reset.disabled=blocked||isDefault;
-  requestAnimationFrame(updateOverflow);
 }
 function applyA11y(){
   document.documentElement.classList.toggle('hc',highContrast);
   document.documentElement.dataset.size=fontSize;
   contrast.setAttribute('aria-pressed',String(highContrast));
   for(const btn of sizeButtons)btn.setAttribute('aria-pressed',String(btn.dataset.size===fontSize));
-  requestAnimationFrame(updateOverflow);
 }
 function render(){
   document.documentElement.lang=lang;
   document.querySelector('.layouts').setAttribute('aria-label',lang==='pl'?'Układ':'Layout');
   for(const id of ['pl','en'])get(id).setAttribute('aria-pressed',String(lang===id));
-  for(const id of ['before','middleLabel','widgetLabel','hintLabel','reset'])get(id).textContent=t(id);
+  for(const id of ['before','leftLabel','reuse','create','widgetLabel','hintLabel','reset'])get(id).textContent=t(id);
   reset.title=t('resetTitle');
   contrast.textContent=t('contrastLabel');
   get('sizeGroup').setAttribute('aria-label',t('sizeGroup'));
@@ -122,7 +125,7 @@ function render(){
   }
   applyA11y();
   get('reloadPage').textContent=t('reloadPage');
-  middle.disabled=!!state.single;
+  middle.disabled=false;
   draw();
 }
 async function sync(op,enabled){
@@ -136,6 +139,7 @@ async function sync(op,enabled){
   if(seq!==request)return;
   if(Number.isInteger(reply?.width)&&reply.width>=200&&reply.width<=2400)savedWidth=reply.width;
   state=reply||{status:'missing'};
+  if(state.enabled&&typeof state.middle==='boolean')middle.checked=state.middle;
   if(state.status==='missing'&&retries++<3){
     timer=setTimeout(()=>sync('get'),700);
   }else if(state.detached||['waiting','loading'].includes(state.status)||(!state.ready&&!state.single&&state.status==='off')||
@@ -152,13 +156,19 @@ function save(){
 modeClassic.onchange=()=>{if(modeClassic.checked)sync('set',false);};
 modeSide.onchange=()=>{if(modeSide.checked)sync('set',true);};
 middle.onchange=()=>{draw();save();if(state.enabled)sync('set',true);};
+for(const id of ['reuse','create'])get(id).onclick=()=>{
+  reuseView=id==='reuse';
+  chrome.storage.local.set({reuseView});
+  draw();
+};
 showWidget.onchange=()=>{chrome.storage.local.set({showWidget:showWidget.checked});draw();};
 extraWindow.onclick=()=>sync('independent');
 reset.onclick=()=>{
   savedWidth=600;
   middle.checked=false;
   showWidget.checked=true;
-  chrome.storage.local.set({anchor:'center',showWidget:true,layout:{width:600,middle:false}});
+  reuseView=false;
+  chrome.storage.local.set({anchor:'center',showWidget:true,reuseView:false,layout:{width:600,middle:false}});
   draw();
   if(state.detached)sync('independent');
   if(state.enabled)sync('set',false);
@@ -181,12 +191,12 @@ contrast.onclick=()=>{
 for(const btn of sizeButtons)btn.onclick=()=>{
   fontSize=btn.dataset.size;applyA11y();chrome.storage.local.set({popupSize:fontSize});
 };
-if(typeof ResizeObserver==='function')new ResizeObserver(updateOverflow).observe(document.body);
-chrome.storage.local.get({lang:'pl',layout:null,highContrast:false,popupSize:null,fontSize:null,showWidget:true}).then(data=>{
+chrome.storage.local.get({lang:'pl',layout:null,highContrast:false,popupSize:null,fontSize:null,showWidget:true,reuseView:false}).then(data=>{
   lang=data.lang==='en'?'en':'pl';
   highContrast=!!data.highContrast;
   fontSize=['sm','md','lg'].includes(data.popupSize)?data.popupSize:
     ['md','lg'].includes(data.fontSize)?'lg':'md';
+  reuseView=data.reuseView===true;
   showWidget.checked=data.showWidget!==false;
   if(data.layout){
     if(Number.isInteger(data.layout.width)&&data.layout.width>=200&&data.layout.width<=2400)savedWidth=data.layout.width;

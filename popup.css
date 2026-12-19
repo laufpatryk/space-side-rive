@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 :root{
  --fs:16px;--fs-sm:var(--fs);--fs-xs:calc(var(--fs) - 2px);--hier-w:26px;
- --selection:#b0d2ff17;--selection-line:#edf5fff0;--selection-text:#fff;
+ --selection:#b0d2ff17;--selection-line:#afc9ec;--selection-text:#d4e4fa;
  --bg:#131619;--ink:#e4eaf3;--muted:#a8b7cc;--line:#c6ddff1c;--tray:#a9bfe510;
  --pressed:#bcd3ff1c;--accent:#a9c7ed;--on:#162130;--tint:#739acc12;
  --view:#9cb7dc18;--track:#829bc221;--track-text:#bdcfe7;--radius:14px;
@@ -30,7 +30,7 @@ nav [aria-pressed=true],.size-group [aria-pressed=true]{color:var(--ink);backgro
 .layout-card input{position:absolute;right:11px;top:14px;width:16px;height:16px}
 .layout-title{display:block;font-weight:400;letter-spacing:-.015em;margin-bottom:11px}
 
-figure{margin:0;display:grid;grid-template-rows:1fr 32%;gap:3px;height:108px;font-size:var(--fs-xs)}
+figure{margin:0;display:grid;grid-template-rows:1fr 32%;gap:3px;height:104px;font-size:var(--fs-xs)}
 figure div{display:grid;place-items:center;min-width:0;background:var(--view);border-radius:calc(var(--radius)*.45);white-space:nowrap}
 .hier{background:var(--tray);color:var(--muted);grid-area:h}
 .layouts .hier{writing-mode:vertical-rl;transform:rotate(180deg)}
@@ -44,7 +44,7 @@ figure div{display:grid;place-items:center;min-width:0;background:var(--view);bo
 #diagram.center{grid-template-areas:"l h r" "l h t"}
 #diagram.timeline-right{grid-template-areas:"h l t" "h l t"}
 #left{grid-area:l}#right{grid-area:r}
-section{padding:10px 0}
+section{padding:8px 0}
 section+section{border-top:1px solid var(--line)}
 section label{cursor:pointer}
 section label:has(:disabled){color:var(--muted);cursor:default}
@@ -57,7 +57,7 @@ section input:checked:before{transform:translateX(16px);background:var(--on)}
 kbd{font:var(--fs-xs) var(--face);white-space:nowrap;border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:4px;padding:2px 6px}
 #info{margin:8px 0 0;color:var(--muted);font-size:var(--fs-xs)}
 #info.warn{color:var(--accent)}
-.a11y{margin:13px 0;padding-top:12px;border-top:1px solid var(--line);font-size:var(--fs-xs);color:var(--muted)}
+.a11y{margin:10px 0;padding-top:10px;border-top:1px solid var(--line);font-size:var(--fs-xs);color:var(--muted)}
 #contrast{padding:7px 12px;border:1px solid #c6ddff38;border-radius:10px;background:var(--tray);color:var(--ink)}
 #contrast:hover,#contrast[aria-pressed=true]{color:var(--accent)}
 #sizeSm{font-size:14px}#sizeMd{font-size:16px}#sizeLg{font-size:18px}
@@ -81,11 +81,11 @@ html.hc .layout-card:has(:focus-visible){outline:3px solid #ffe600}
 }
 
 header img{filter:saturate(.55);width:25px;height:25px}
-header{margin-bottom:20px}
+header{margin-bottom:14px}
 nav,.size-group{border:1px solid var(--line)}
 .layout-card{padding:13px 11px;background:var(--tray)}
 .layout-card input{top:16px}
-.layout-title{color:var(--muted);margin-bottom:13px}
+.layout-title{color:var(--muted);margin-bottom:10px}
 .selected .layout-title{color:var(--ink)}
 .layout-card.selected{border-color:var(--line)}
 .layouts .selected .one{background:var(--pressed);color:var(--ink)}
@@ -128,3 +128,24 @@ html:not(.hc) :is(.selected .layout-title,section label:has(input:checked) span,
 html:not(.hc) section label:has(input:not(:checked)){color:var(--muted)}
 html:not(.hc) section input:checked{background:var(--selection-line)}
 html:not(.hc) .layout-card input:checked{accent-color:var(--selection-line)}
+
+#diagram.timeline-right.center{grid-template-areas:"l h t" "l h t"}
+.left-action{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.left-action nav{flex-shrink:0}
+.left-action button{padding-inline:10px}
+.left-action[hidden]{display:none}
+html[data-size=lg] section{padding-block:6px}
+html[data-size=lg] .layouts{margin-bottom:4px}
+html[data-size=lg] header{margin-bottom:12px}
+html[data-size=lg] .a11y{margin:9px 0;padding-top:9px}
+
+/* Leave room below Chrome's 600px popup limit. Only the diagrams shrink. */
+body{display:flex;flex-direction:column;max-height:580px}
+body>*{flex:none}
+#stage,#controls,.layout-body{display:flex;flex-direction:column;min-height:0}
+#stage,#controls,.layouts{flex:0 1 auto}
+#controls>:not(.layouts),.layout-title{flex:none}
+.layouts{min-height:0;grid-template-rows:minmax(0,1fr)}
+.layout-card{display:flex;flex-direction:column}
+.layouts figure{flex:0 1 104px;min-height:80px}
+html:not(.hc) .layouts .selected .one{color:var(--selection-text)}

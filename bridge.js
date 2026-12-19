@@ -1,6 +1,6 @@
 (() => {
   const name='rive-side-layout-571';
-  let currentLang='pl',showWidget=false;
+  let currentLang='pl',showWidget=false,reuseView=false;
   const language=lang=>{
     currentLang=lang==='en'?'en':'pl';
     document.dispatchEvent(new CustomEvent(name,{
@@ -22,7 +22,8 @@
     document.removeEventListener(name+'-reply',receive);
     return data||{status:'unsupported'};
   }
-  chrome.storage.local.get({lang:'pl',layout:null,showWidget:true}).then(data=>{
+  chrome.storage.local.get({lang:'pl',layout:null,showWidget:true,reuseView:false}).then(data=>{
+    reuseView=data.reuseView===true;
     showWidget=data.showWidget!==false;
     language(data.lang);anchor('center');prefs(data.layout);
     mountNavWidget();
@@ -31,6 +32,7 @@
     if(area!=='local')return;
     if(changes.lang)language(changes.lang.newValue);
     if(changes.layout)prefs(changes.layout.newValue);
+    if(changes.reuseView){reuseView=changes.reuseView.newValue===true;refreshToolbar();}
     if(changes.showWidget){showWidget=changes.showWidget.newValue!==false;mountNavWidget();}
   });
   // Only a physical shortcut in the focused editor can reload the unpacked add-on.
@@ -78,23 +80,27 @@
   function updateToolbarLabels(){
     const en=currentLang==='en';
     if(btnLeft){
-      btnLeft.title=btnLeft.dataset.active==='1'?(en?'Remove left view':'Usuń widok po lewej'):(en?'Add view on the left':'Dodaj widok po lewej');
+      btnLeft.title=btnLeft.dataset.active==='1'
+        ?btnLeft.dataset.remove==='1'?(en?'Remove left view':'Usuń widok po lewej'):(en?'Restore classic layout':'Przywróć klasyczny układ')
+        :reuseView?(en?'Move existing view to the left':'Przenieś obecny widok na lewo'):(en?'Add view on the left':'Dodaj widok po lewej');
       btnLeft.setAttribute('aria-label',btnLeft.title);
     }
-    if(btnHier){btnHier.title=btnHier.disabled?(en?'Requires two columns of views':'Wymaga dwóch kolumn widoków'):en?'Hierarchy between views':'Hierarchy między widokami';btnHier.setAttribute('aria-label',btnHier.title);}
+    if(btnHier){btnHier.title=btnHier.disabled?(en?'Enable the side layout first':'Najpierw włącz układ boczny'):en?'Move Hierarchy after the left view':'Hierarchy za lewym widokiem';btnHier.setAttribute('aria-label',btnHier.title);}
     if(btnExtra){
       const open=btnExtra.dataset.active==='1';
       btnExtra.title=open?(en?'Close extra window':'Zamknij dodatkowe okno'):(en?'Open extra window':'Otwórz dodatkowe okno');
       btnExtra.setAttribute('aria-label',btnExtra.title);
     }
   }
+  const hasSideLayout=s=>s.enabled&&['active','timelineRight'].includes(s.status);
   function syncToolbarState(state){
     if(!bar)return;
     const visible=showWidget&&location.pathname.startsWith('/file/')&&state?.editorReady;
     bar.style.display=visible?'inline-flex':'none';
     if(!visible)return;
-    const hasSide=state.enabled&&state.status==='active'&&!state.single;
-    for(const [button,available] of [[btnLeft,state.enabled||state.canAdd],[btnHier,hasSide]]){
+    const hasSide=hasSideLayout(state);
+    btnLeft.dataset.remove=state.canRemove?'1':'0';
+    for(const [button,available] of [[btnLeft,state.enabled||reuseView||state.canAdd],[btnHier,hasSide]]){
       button.disabled=!available;
       button.style.opacity=available?'1':'.35';
       button.style.cursor=available?'pointer':'default';
@@ -124,12 +130,15 @@
 
     btnLeft=iconBtn(ADD,()=>{
       const cur=sendToPage({op:'get'});
-      syncToolbarState(sendToPage(cur.enabled?{op:'removeLeft'}:{op:'addLeft'}));
+      const action=cur.enabled
+        ?{op:cur.canRemove?'removeLeft':'set',enabled:false}
+        :reuseView?{op:'set',enabled:true,middle:cur.middle,width:cur.width}:{op:'addLeft'};
+      syncToolbarState(sendToPage(action));
       refreshToolbar();
     });
     btnHier=iconBtn(SVG_HIER_LEFT,()=>{
       const cur=sendToPage({op:'get'});
-      if(!cur.enabled||cur.status!=='active'||cur.single)return syncToolbarState(cur);
+      if(!hasSideLayout(cur))return syncToolbarState(cur);
       const nextMiddle=!cur.middle;
       const w=Number.isInteger(cur.width)?cur.width:600;
       const reply=sendToPage({op:'set',enabled:true,middle:nextMiddle,width:w});
