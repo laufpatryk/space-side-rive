@@ -15,26 +15,28 @@
 
 ## Pierwsze użycie
 
-1. Otwórz projekt i przełącz się na **Animate**.
-2. Kliknij ikonę podziału w prawym górnym rogu widoku Space (**Split Editor Right**),
-   aby mieć dwa widoki obok siebie. Dopóki nie ma dwóch widoków, panel pokazuje,
-   którą ikonę kliknąć.
-3. Kliknij ikonę Space Side. Ustaw szerokość, a potem kliknij **Zastosuj**.
-   Kolejne podziały wykonuj po prawej. Aby odpiąć skrajnie lewy widok, kliknij **Odepnij widok 1** albo naciśnij
-   `Ctrl + Shift + F9`.
-   Przycisk **Zablokuj widok 1** przywraca ten widok do edytora.
-4. **Przywróć** wraca do układu Rive.
+1. Otwórz projekt w trybie **Animate** i kliknij ikonę rozszerzenia w Chrome.
+2. Wybierz **Układ Space Side**. Zmiana nastąpi od razu. Przy jednym widoku oś czasu wypełni prawą kolumnę. Przy kilku kolumnach znajdzie się pod widokami po prawej.
+3. Przeciągnij pionową granicę, aby ustawić szerokość. Przy dwóch kolumnach widoków możesz włączyć **Hierarchy między widokami**.
+4. Wybierz **Otwórz dodatkowe okno**, aby pracować na drugim monitorze. Jeśli Chrome zablokuje okno, kliknij w edytorze i naciśnij `Ctrl + Shift + F9`. Przycisk **Dopasuj** lub klawisz `F` pokaże cały artboard.
+5. Wybierz **Klasyczny układ Rive**, aby wrócić do standardowego rozmieszczenia. **Reset** dodatkowo zamyka osobne okno, przywraca pasek ikon i resetuje ustawienia kolumn. Język, kontrast i rozmiar tekstu pozostają bez zmian.
 
-## Aktualizacja
+## Pasek Rive
 
-1. Podmień pliki w folderze rozszerzenia na nową wersję.
-2. Na `chrome://extensions` kliknij ikonę przeładowania na karcie Space Side.
-3. Zapisz pracę i odśwież kartę Rive.
+Ikony pojawiają się po załadowaniu edytora. Możesz je ukryć, wyłączając **Widget na pasku Rive** w panelu.
 
-## Usunięcie
+- **Lewy widok** — Kliknij +, aby dodać widok po lewej i zachować dotychczasowe podziały po prawej. Kliknij −, aby usunąć dodany widok. Jeżeli lewa kolumna zawiera grupę lub dodatkowe karty, przycisk może przywrócić klasyczny układ z zachowaniem tych widoków.
+- **Hierarchy** — Przenieś kolumnę między widoki. Ikona jest nieaktywna, gdy brakuje drugiej kolumny widoków.
+- **Dodatkowe okno** — Otwórz lub zamknij dodatkowy widok tego samego projektu.
 
-Na `chrome://extensions` kliknij **Usuń** na karcie Space Side, a potem odśwież kartę Rive.
+Użyj ikony podziału w wybranym widoku Rive albo przeciągnij zakładkę Space do dolnej krawędzi, aby ułożyć widoki jeden pod drugim. Trzy przyciski A ustawiają tekst na 14, 16 lub 18 px. **Wysoki kontrast** dotyczy tylko panelu rozszerzenia.
 
-## Podział góra–dół
+## Aktualizacja i rozwiązywanie problemów
 
-Przeciągnij kartę Space do dolnej krawędzi wybranego widoku. Lewa kolumna korzysta z pełnej wysokości, a prawa z miejsca nad osią czasu. Aby odpiąć lewy widok, pozostaw w lewej kolumnie tylko jeden edytor.
+1. Zastąp pliki w dotychczasowym folderze rozszerzenia. Pamiętaj o `popup.css`.
+2. Otwórz `chrome://extensions` i kliknij ikonę przeładowania na kafelku Space Side.
+3. Odśwież każdą otwartą kartę Rive. Jeśli panel zgłasza brak połączenia, użyj przycisku **Odśwież stronę** na karcie edytora lub naciśnij F5.
+
+Przy nieobsługiwanej kompilacji edytora sprawdź dostępność aktualizacji rozszerzenia. Aby odinstalować rozszerzenie, wybierz **Usuń** na stronie `chrome://extensions` i odśwież kartę Rive.
+
+[Skróty i zgodność](PRZECZYTAJ.md#skróty)

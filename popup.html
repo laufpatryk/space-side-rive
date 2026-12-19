@@ -1,114 +1,115 @@
 <!doctype html>
-<html lang="pl">
+<html lang="pl" data-size="md">
 <meta charset="utf-8">
 <title>Space Side</title>
 <style>
-*{box-sizing:border-box}
-html{width:374px;background:#191c24;scrollbar-width:none}
-body{margin:0;width:374px;background:#191c24;border:1px solid transparent;color:#f5f6fa;font:13px/1.4 system-ui;padding:13px 16px 10px;color-scheme:dark}
-header,label,footer,.row,nav,.buttons,#detach{display:flex;align-items:center;justify-content:space-between;gap:8px}
-h1{font-size:19px;letter-spacing:-.5px;margin:0 auto 0 0}svg{color:#86efd1}
-button,input,select{font:inherit;accent-color:#86efd1;border:none;border-radius:9px}
-button{color:inherit;background:#30343e;font-weight:600;cursor:pointer;padding:8px}
-button:hover:enabled{filter:brightness(1.16)}button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:2px solid #87cabd;outline-offset:2px}
-nav{background:#242730;border-radius:10px;gap:2px;padding:3px}
-nav button{background:transparent;color:#aeb6c5;padding:4px 10px;font-size:12px}
-nav [aria-pressed=true]{background:#414755;color:white}
-h2{font-size:12px;font-weight:550;margin:9px 0 5px;color:#c5cad6}
-figure{margin:0;display:grid;gap:3px;grid-template-rows:1fr 22px;height:68px;font-size:11px}
-figure div{display:grid;place-items:center;background:#303540;border-radius:7px;white-space:nowrap;min-width:0}
-.hier{background:#242730;color:#bbc3d2;grid-area:h}
-.one{grid-area:a}.two{grid-area:b;background:#1f3b38;color:#8ef1d4;border:1px solid #39675f}
-.time{grid-area:t;background:#352f49;color:#d0c4fa}
-#classic{grid-template-areas:"h a b" "h t t";grid-template-columns:74px 1fr 1fr;height:58px}
-#diagram{grid-template-areas:"h l r" "h l t"}
-#diagram.center{grid-template-areas:"l h r" "l h t"}
-#diagram.timeline-right{grid-template-areas:"h l t" "h l t"}
-#diagram.timeline-right #right{display:none}
-#diagram.floating{grid-template-areas:"h l r" "h t r"}
-#diagram.floating #right{margin-left:6px;border-style:dashed}
-#left{grid-area:l}#right{grid-area:r}
-section{margin:12px 0;display:grid;gap:7px}
-input[type=number]{background:#282c35;padding:6px 8px;width:78px;text-align:right}
-select{background:#282c35;color:inherit;border:none;border-radius:9px;padding:6px 8px;cursor:pointer}
-input[type=range]{width:104px;cursor:pointer;margin:0}
-input[type=checkbox],input[type=radio]{width:17px;height:17px;margin:0;cursor:pointer}
-#info.warn{color:#ffd39c}#info[hidden]{display:none}
-.buttons button{flex:1}#apply{background:#86efd1;color:#10271f;flex:1.45}
-#detach,#independent{margin-top:8px;width:100%;padding:8px 13px;background:#252931;border:1px solid #383d48}
-kbd,small,footer{font:11px system-ui;color:#aeb6c5}
-p{margin:8px 0;min-height:17px;color:#c9cfda;font-size:12px}
+@import url("popup.css");
 #stage{position:relative}
-#veil{position:absolute;inset:-6px -10px;display:grid;place-items:center;padding:8px;border-radius:10px;
-  background:rgba(17,19,23,.66);backdrop-filter:blur(1.5px);z-index:2}
+#veil{position:absolute;inset:-4px -6px;display:grid;place-items:center;padding:10px;border-radius:12px;
+  background:rgba(15,17,22,.72);backdrop-filter:blur(2px);z-index:2}
 #veil[hidden]{display:none}
-.card{width:min(100%,300px);background:#23262e;border:1px solid #3f6b61;border-radius:14px;padding:12px 13px;
-  box-shadow:0 12px 32px rgba(0,0,0,.6),0 0 0 1px rgba(134,239,209,.08);display:grid;gap:9px}
-.card strong{font-size:14px;color:#f5f6fa;display:flex;align-items:center;gap:7px}
-.card strong::before{content:"";width:8px;height:8px;border-radius:50%;background:#86efd1;box-shadow:0 0 0 3px rgba(134,239,209,.2)}
+.card{width:min(100%,380px);background:#222630;border:1px solid #3f6b61;border-radius:14px;padding:14px 15px;
+  box-shadow:0 14px 36px rgba(0,0,0,.62),0 0 0 1px rgba(134,239,209,.08);display:grid;gap:10px}
+.card strong{font-size:var(--fs);color:#f5f6fa;display:flex;align-items:center;gap:8px}
+.card strong::before{content:"";width:9px;height:9px;border-radius:50%;background:#86efd1;box-shadow:0 0 0 3px rgba(134,239,209,.2)}
 .card.warn strong::before{background:#ffd39c;box-shadow:0 0 0 3px rgba(255,211,156,.2)}
-.card p{margin:0;min-height:0;font-size:12px;color:#d0d5df}
-#reloadPage{justify-self:start;font-size:12px;padding:6px 12px;background:#86efd1;color:#10271f}#reloadPage[hidden]{display:none}
+.card p{margin:0;min-height:0;font-size:var(--fs-sm);color:#d0d5df;line-height:1.45}
+#reloadPage{justify-self:start;font-size:var(--fs-sm);padding:7px 14px;background:#86efd1;color:#10271f;border-radius:8px}#reloadPage[hidden]{display:none}
 #hint{margin:0;height:auto;display:block}#hint[hidden]{display:none}#hint svg{display:block;width:100%;height:auto}
 .pulse{animation:pulse 1.6s ease-in-out infinite;transform-origin:251px 17px}
 @keyframes pulse{50%{transform:scale(1.12);opacity:.55}}
 @media (prefers-reduced-motion:reduce){.pulse{animation:none}}
-footer{padding-top:8px;border-top:1px solid #30333b}footer b{font-weight:550;color:#d7dce5}
-#author{color:inherit;text-decoration:none;border-radius:3px}#author:hover b,#author:focus-visible b{text-decoration:underline;color:#86efd1}
-header{gap:9px}
-header img{border-radius:8px}
-nav button{border-radius:7px}
-h2{display:flex;align-items:center;gap:8px;font-weight:600}
-h2::after{content:"";height:1px;flex:1;background:#323744}
-#after{color:#86efd1}
-#width,select{background:#252a35;border:1px solid #393f4e;padding:5px 8px}
-#width{font-variant-numeric:tabular-nums}
-input[type=radio]{width:14px;height:14px}
-#middle{appearance:none;width:33px;height:19px;border-radius:20px;background:#444c5f;padding:3px}
-#middle::before{content:"";display:block;width:13px;height:13px;border-radius:50%;background:#eef1fa}
-#middle:checked{background:#86efd1}
-#middle:checked::before{transform:translateX(14px);background:#173830}
-input:disabled,select:disabled{opacity:.55}
-#detach kbd{border:1px solid #424856;padding:1px 5px;border-radius:5px;color:#ced5e2}
-#info{line-height:1.35}
+
+footer{padding-top:10px;border-top:1px solid var(--line);font:var(--fs-xs) system-ui;color:var(--muted)}
+footer b{font-weight:500;color:var(--ink)}
+#author{color:inherit;text-decoration:none;border-radius:3px}
+#author:hover b,#author:focus-visible b{text-decoration:underline;color:var(--accent)}
 #build{font-variant-numeric:tabular-nums}
-@media (forced-colors:active){#middle{appearance:auto}#middle::before{display:none}}
+
+/* High contrast */
+html.hc,html.hc body{background:#000;color:#fff}
+html.hc .layout-card,html.hc section,html.hc .a11y,html.hc #extraWindow,html.hc #reset,html.hc #contrast,html.hc nav,html.hc .size-group{background:#0b0b0b;border:2px solid #9a9a9a;color:#fff}
+html.hc .layout-card.selected,html.hc #extraWindow.open{background:#00261e;border-color:#00ffcc;box-shadow:none}
+html.hc .layout-card.selected .layout-title,html.hc #extraWindow.open{color:#00ffcc}
+html.hc .layout-title,html.hc #info,html.hc footer,html.hc footer b,html.hc nav button,html.hc .size-group button{color:#fff}
+html.hc nav [aria-pressed=true],html.hc .size-group button[aria-pressed=true],html.hc #contrast[aria-pressed=true]{background:#00ffcc;color:#000;border-color:#00ffcc}
+html.hc figure div{border:1px solid #9a9a9a;color:#fff}
+html.hc .hier{background:#181818}
+html.hc .one{background:#003d31;border:2px solid #00ffcc;color:#00ffcc}
+html.hc .two{background:#1f1f1f;color:#fff}
+html.hc .time{background:#2d1a5e;border:1px solid #d4b8ff;color:#fff}
+html.hc #middle,html.hc #showWidget{background:#222;border:2px solid #fff}
+html.hc #middle:checked,html.hc #showWidget:checked{background:#00ffcc;border-color:#00ffcc}
+html.hc #middle:checked::before,html.hc #showWidget:checked::before{background:#000}
+html.hc #extraWindow kbd{background:#000;border:1px solid #fff;color:#fff}
+html.hc #info.warn{color:#ffe600}
+html.hc footer{border-top:2px solid #9a9a9a}
+html.hc :focus-visible{outline:3px solid #ffe600;outline-offset:2px}
+@media (forced-colors:active){#middle,#showWidget{appearance:auto}#middle::before,#showWidget::before{display:none}}
 </style>
-<header><img src="icons/icon48.png" width="28" height="28" alt=""><h1>Space Side</h1><nav><button id="pl" lang="pl" aria-label="Polski">PL</button><button id="en" lang="en" aria-label="English">EN</button></nav></header>
-<h2 id="before"></h2>
-<figure id="classic" aria-labelledby="before"><div class="hier">Hierarchy</div><div class="one"></div><div class="two"></div><div class="time">Timeline</div></figure>
-<h2 id="after"></h2>
-<figure id="diagram" aria-labelledby="after"><div class="hier">Hierarchy</div><div id="left"></div><div id="right"></div><div class="time">Timeline</div></figure>
-<div id="stage"><div id="controls">
-<section>
-<div class="row"><label for="width" id="widthLabel"></label><input id="range" type="range" min="200" max="2400" step="1" value="600" aria-labelledby="widthLabel"><input id="width" type="number" min="200" max="2400" required value="600"></div>
-<label><span id="middleLabel"></span><input id="middle" type="checkbox"></label>
-<div class="row"><label for="anchor" id="anchorLabel"></label><select id="anchor"><option value="center"></option><option value="fit"></option><option value="rive"></option></select></div>
-</section>
-<div class="buttons"><button id="apply" aria-describedby="info" disabled></button><button id="off" disabled></button></div>
-<button id="independent" disabled></button>
-<button id="detach" disabled><span id="action"></span><kbd>Ctrl + Shift + F9</kbd></button>
-</div>
-<div id="veil" hidden><div class="card" role="alertdialog" aria-labelledby="noticeTitle" aria-describedby="notice">
-<strong id="noticeTitle"></strong>
-<figure id="hint" aria-hidden="true"><svg viewBox="0 0 338 74" width="274" height="60" font-family="system-ui" font-size="11">
-<rect width="338" height="74" rx="7" fill="#1b1b1b"/>
-<rect x="0" y="0" width="338" height="32" rx="7" fill="#252525"/><rect x="0" y="25" width="338" height="7" fill="#252525"/>
-<rect x="8" y="6" width="74" height="26" rx="2" fill="#1b1b1b"/><rect x="8" y="30" width="74" height="2" fill="#4a90e2"/>
-<rect x="15" y="14" width="8" height="8" rx="1" fill="none" stroke="#bbb"/><text x="29" y="22" fill="#eee">Space 1</text>
-<text x="160" y="21" fill="#aaa">29.7% ⌄</text><text x="214" y="21" fill="#aaa" letter-spacing="1">•••</text>
-<g class="pulse"><circle cx="251" cy="17" r="12" fill="#86efd1" fill-opacity=".16" stroke="#86efd1" stroke-width="2"/></g>
-<rect x="244.5" y="11" width="13" height="12" rx="1.5" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M251 11V23" stroke="#fff" stroke-width="1.4"/>
-<path d="M293 11h6v6M299 11l-5 5M285 17v6h6M285 23l5-5" stroke="#aaa" stroke-width="1.3" fill="none"/>
-<path d="M214 60C232 58 247 48 250 34" stroke="#86efd1" stroke-width="2" fill="none"/><path d="M244 38l6-6 4 8" stroke="#86efd1" stroke-width="2" fill="none"/>
-<text id="hintLabel" x="18" y="59" fill="#d7dce5" font-size="12"></text>
-</svg></figure>
-<p id="notice"></p>
-<button id="reloadPage" hidden></button>
-</div></div>
+<header>
+  <img src="icons/icon48.png" width="28" height="28" alt="">
+  <h1>Space Side</h1>
+  <div class="header-right">
+    <button id="reset" type="button"></button>
+    <nav><button id="pl" lang="pl" aria-label="Polski">PL</button><button id="en" lang="en" aria-label="English">EN</button></nav>
+  </div>
+</header>
+<div id="stage">
+  <div id="controls">
+    <div class="layouts" role="radiogroup" aria-label="Layout">
+      <label class="layout-card" id="cardClassic">
+        <input type="radio" name="layoutMode" id="modeClassic" value="classic" checked>
+        <div class="layout-body">
+          <span class="layout-title" id="before"></span>
+          <figure id="classic" aria-labelledby="before"><div class="hier">Hierarchy</div><div class="one"></div><div class="two"></div><div class="time">Timeline</div></figure>
+        </div>
+      </label>
+      <label class="layout-card" id="cardSide">
+        <input type="radio" name="layoutMode" id="modeSide" value="side">
+        <div class="layout-body">
+          <span class="layout-title" id="after"></span>
+          <figure id="diagram" aria-labelledby="after"><div class="hier">Hierarchy</div><div id="left"></div><div id="right"></div><div class="time">Timeline</div></figure>
+        </div>
+      </label>
+    </div>
+    <section>
+      <label><span id="middleLabel"></span><input id="middle" type="checkbox"></label>
+    </section>
+    <section>
+      <label><span id="widgetLabel"></span><input id="showWidget" type="checkbox" checked></label>
+    </section>
+    <div class="actions">
+      <button id="extraWindow" disabled><span id="extraLabel"></span><kbd>Ctrl + Shift + F9</kbd></button>
+    </div>
+  </div>
+  <div id="veil" hidden><div class="card" role="alertdialog" aria-labelledby="noticeTitle" aria-describedby="notice">
+    <strong id="noticeTitle"></strong>
+    <figure id="hint" aria-hidden="true"><svg viewBox="0 0 338 74" width="274" height="60" font-family="system-ui" font-size="11">
+      <rect width="338" height="74" rx="7" fill="#1b1b1b"/>
+      <rect x="0" y="0" width="338" height="32" rx="7" fill="#252525"/><rect x="0" y="25" width="338" height="7" fill="#252525"/>
+      <rect x="8" y="6" width="74" height="26" rx="2" fill="#1b1b1b"/><rect x="8" y="30" width="74" height="2" fill="#4a90e2"/>
+      <rect x="15" y="14" width="8" height="8" rx="1" fill="none" stroke="#bbb"/><text x="29" y="22" fill="#eee">Space 1</text>
+      <text x="160" y="21" fill="#aaa">29.7% ⌄</text><text x="214" y="21" fill="#aaa" letter-spacing="1">•••</text>
+      <g class="pulse"><circle cx="251" cy="17" r="12" fill="#86efd1" fill-opacity=".16" stroke="#86efd1" stroke-width="2"/></g>
+      <rect x="244.5" y="11" width="13" height="12" rx="1.5" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M251 11V23" stroke="#fff" stroke-width="1.4"/>
+      <path d="M293 11h6v6M299 11l-5 5M285 17v6h6M285 23l5-5" stroke="#aaa" stroke-width="1.3" fill="none"/>
+      <path d="M214 60C232 58 247 48 250 34" stroke="#86efd1" stroke-width="2" fill="none"/><path d="M244 38l6-6 4 8" stroke="#86efd1" stroke-width="2" fill="none"/>
+      <text id="hintLabel" x="18" y="59" fill="#d7dce5" font-size="12"></text>
+    </svg></figure>
+    <p id="notice"></p>
+    <button id="reloadPage" hidden></button>
+  </div></div>
 </div>
 <p id="info" role="status">Sprawdzam kartę Rive…</p>
+<div class="a11y" role="region" aria-label="Accessibility">
+  <button id="contrast" type="button" aria-pressed="false"></button>
+  <div class="size-group" role="group" id="sizeGroup">
+    <button id="sizeSm" type="button" data-size="sm" aria-pressed="false">A</button>
+    <button id="sizeMd" type="button" data-size="md" aria-pressed="true">A</button>
+    <button id="sizeLg" type="button" data-size="lg" aria-pressed="false">A</button>
+  </div>
+</div>
 <footer><a id="author" href="https://github.com/laufpatryk" target="_blank" rel="noopener">Design by <b>BetterWeb Patryk Lauf</b></a><small id="build"></small></footer>
 <script src="popup.js"></script>
 </html>

@@ -81,10 +81,14 @@
     const d=detached;
     if(!d)return;
     detached=null;
-    enabled=d.previous;
     status=enabled?'waiting':'off';
     clearInterval(d.timer);
     d.reset?.();
+    // Reclaim the canvas while its owner document is still alive.
+    const canvas=d.texture?.f;
+    if(canvas && canvas.ownerDocument!==document){
+      try{document.adoptNode(canvas);}catch(error){console.warn('Space Side: canvas return',error);}
+    }
     if(!d.win.closed)d.win.close();
     issue='';
     if(render)rebuild();
@@ -118,6 +122,7 @@
       texture.v();
     }catch(error){issue='cleanup';console.warn('Space Side: renderer cleanup',error);}
   }
+  const popupWidgets=new WeakSet();
   function popupStage(d,stack,stage){
     const C=classes;
     // Same composition as Rive 571's d8T. Both children need tight bounds.
@@ -126,7 +131,9 @@
     const fill=child=>new C.uq(0,0,0,0,null,null,child,null);
     const kids=list(stack.c,fill(new C.aKu(d.texture,null)),fill(stage));
     const layers=new C.d1(stack.e,stack.f,stack.r,stack.w,kids,null);
-    return new C.al6(d.texture,d.win.devicePixelRatio,layers,null);
+    const widget=new C.al6(d.texture,d.win.devicePixelRatio,layers,null);
+    popupWidgets.add(widget);
+    return widget;
   }
   // A native middle drag starts an editor-wide tool and changes its cursor
   // overlay. The popup has its own FlutterView without the editor's overlay.
@@ -234,13 +241,13 @@
     d.translate=()=>{
       const en=language==='en';
       doc.documentElement.lang=language;
-      doc.title='Space Side · '+(d.keepLayout?(en?'Independent window':'Okno niezależne'):(en?'View 1':'Widok 1'));
+      doc.title='Space Side · '+(en?'Extra window':'Dodatkowe okno');
       fit.textContent=en?'Fit':'Dopasuj';
-      dockButton.textContent=d.keepLayout?(en?'Close window':'Zamknij okno'):(en?'Dock 1':'Zablokuj 1');
+      dockButton.textContent=en?'Close window':'Zamknij okno';
       minus.title=en?'Zoom out':'Pomniejsz';
       plus.title=en?'Zoom in':'Powiększ';
       fit.title=fit.textContent+' (F)';
-      dockButton.title=dockButton.textContent+(d.keepLayout?' (Ctrl + Alt + Shift + F9)':' (Ctrl + Shift + F9)');
+      dockButton.title=dockButton.textContent+' (Ctrl + Shift + F9)';
     };
     d.translate();
     doc.body.append(bar);
@@ -260,24 +267,27 @@
       zoom(d.camera.cx*Math.exp(-Math.max(-500,Math.min(500,delta))*.0018),e.clientX,e.clientY-30);
     },{capture:true,passive:false});
   }
-  function detach(keepLayout=false){
+  function firstLeaf(node){
+    let cur=node;
+    while(cur&&!(cur instanceof classes.wY)&&Array.isArray(cur.e)&&cur.e.length)cur=cur.e[0];
+    return cur instanceof classes.wY?cur:null;
+  }
+  function detach(){
     if(detached){dock();return;}
-    const currentRoot=rootNow();
-    let source=currentRoot?.e[0];
-    while(source?.e?.length)source=source.e[0];
-    if(!installed||!currentRoot||(!keepLayout&&source!==currentRoot.e[0])){issue='split';return;}
+    const source=firstLeaf(editorRoot());
+    if(!installed||!source){issue='split';return;}
     const C=classes;
     const win=window.open('','_blank','popup=yes,width=920,height=720,resizable=yes');
-    if(!win){issue=keepLayout?'independentBlocked':'blocked';return;}
+    if(!win){issue='blocked';return;}
     let id,view,texture;
     try{
       const doc=win.document;
-      doc.title='Space Side · Widok '+1;
+      doc.title='Space Side · Dodatkowe okno';
       doc.body.style.cssText='margin:0;overflow:hidden;background:#191a1f';
       const host=document.createElement('div');
       host.style.cssText='position:fixed;inset:0;overflow:hidden';
       doc.body.appendChild(host);
-      const d={win,previous:enabled,keepLayout,leaf:keepLayout?source[modern?'aK_':'aIO'](null):source};
+      const d={win,keepLayout:true,leaf:source[modern?'aK_':'aIO'](null)};
       installPan(d,host);
       // Dart's addView returns an id. Retain the matching FlutterView object
       // only during synchronous registration of this specific host.
@@ -292,9 +302,12 @@
       if(!view||view.a!==id||!id||!host.querySelector('flutter-view'))throw Error('Missing view');
       texture=new C.ew2().$0();
       if(!texture?.f || texture.ax)throw Error('Rive renderer unavailable');
+      // A context created in the temporary document can be lost when it
+      // closes, even after the engine has pooled its canvas in the editor.
+      if(modern&&!texture.at&&!texture.c&&typeof texture.ac3==='function'&&!texture.ac3())
+        throw Error('Rive WebGL unavailable');
       Object.assign(d,{view,id,texture});
       detached=d;
-      enabled=true;
       cameraTools(d);
       win.addEventListener('keydown',shortcut,true);
       // Rive tracks its own modifier state on the original Window.
@@ -395,7 +408,7 @@
         const accepted=forward(type,e);
         if(!accepted||e.code==='Tab'||e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();
       },true);
-      console.info('Space Side 0.7.4: viewport attached');
+      console.info('Space Side 0.8.3: viewport attached');
       let scale=win.devicePixelRatio;
       win.addEventListener('resize',()=>{
         if(detached!==d)return;
@@ -413,7 +426,7 @@
       if(detached?.win===win){
         const d=detached;
         detached=null;clearInterval(d.timer);d.reset?.();
-        enabled=d.previous;status=enabled?'waiting':'off';
+        status=enabled?'waiting':'off';
         rebuild();
       }
       if(id)try{new C.cuY(null).$1(id);}catch{}
@@ -422,12 +435,12 @@
     }
   }
   function shortcut(e){
-    if(e.ctrlKey&&e.shiftKey&&e.code==='F8'&&!e.repeat&&installed&&!detached){
+    if(e.ctrlKey&&e.shiftKey&&e.code==='F8'&&!e.repeat&&installed){
       e.preventDefault();e.stopPropagation();
       enabled=!enabled||middle!==e.altKey;middle=e.altKey;if(!enabled)leftOnly=false;issue='';status=enabled?'waiting':'off';rebuild();return;
     }
     if(e.ctrlKey&&e.shiftKey&&e.code==='F9'&&!e.repeat&&installed){
-      e.preventDefault();e.stopPropagation();detach(e.altKey);
+      e.preventDefault();e.stopPropagation();detach();
     }
   }
   window.addEventListener('keydown',shortcut,true);
@@ -449,12 +462,12 @@
     return 272;
   }
   function inLeftEdgeZone(x,y){
-    if(!installed||enabled||detached||!editorRoot())return false;
+    if(!installed||enabled||!editorRoot())return false;
     const ex=edgeX();
     return Math.abs(x-ex)<=40&&y>=76&&y<=window.innerHeight-32;
   }
   function canMoveAboveTimeline(payload){
-    if(!installed||!enabled||detached||!payload)return false;
+    if(!installed||!enabled||!payload)return false;
     const root=editorRoot();
     if(!root||!(leftOnly||root instanceof classes.wY))return false;
     const multiViews=!(root instanceof classes.wY);
@@ -466,6 +479,52 @@
     const splitX=edgeX()+(actual||width);
     const rightEnd=Math.max(splitX+80,window.innerWidth-edgeX());
     return x>=splitX+16&&x<=rightEnd&&y>=76&&y<=window.innerHeight*0.65;
+  }
+  const createdSides=new WeakSet(), editorStates=new WeakMap();
+  function stateFor(root){
+    if(!installed||!root)return null;
+    // Other split widgets also run the builder and can overwrite lastAmpState.
+    return [firstLeaf(root)?.f?.a,editorStates.get(root),lastAmpState]
+      .find(st=>st?.c&&st.d===root);
+  }
+  function removeLeft(){
+    const root=rootNow(),leaf=root?.e[0],st=stateFor(root);
+    if(!enabled||!st||!createdSides.has(leaf)||leftOnly||leaf.ay?.a?.a?.a>1)return;
+    const next=firstLeaf(root.e[1]);
+    if(!next)return;
+    model?.[modern?'sqG':'srp']?.(next);
+    st[modern?'dKV':'dHM'](leaf);
+    createdSides.delete(leaf);
+  }
+  function addLeft(){
+    const root=editorRoot(),st=stateFor(root);
+    if(!installed||enabled||!root||!st?.c||st.d!==root||!classes.splitLeft)return;
+    const source=firstLeaf(root);
+    if(!source)return;
+    if(root.e?.[0]===source&&createdSides.has(source)){
+      enabled=true;leftOnly=false;issue='';status='waiting';rebuild();
+      return;
+    }
+    suppressAutoLeft=true;
+    try{
+      if(root===source){
+        // Use the editor's Split Left command so Rive creates its typed root.
+        const action=new classes.splitLeft({a:{e:{a:st,b:source}}});
+        if(!action.$0())return;
+      }else{
+        // Keep all existing divisions in the right column.
+        const leaf=source[modern?'aK_':'aIO'](null);
+        const group=new classes.Kq(list(root.e,leaf,root),1,null);
+        leaf.d=root.d=group;
+        leaf.a=root.a=.5;
+        st.d=group;
+        st.a.x.$1(group);
+        st.a.w.$0();
+      }
+      createdSides.add(firstLeaf(st.d));
+      enabled=true;leftOnly=false;issue='';status='waiting';
+      rebuild();
+    }finally{ suppressAutoLeft=false; }
   }
   function moveTabToRootSide(payload,toLeft){
     const src=payload?.a,tab=payload?.b,st=src?.f?.a||lastAmpState,oldRoot=editorRoot();
@@ -536,7 +595,7 @@
     const payload=activeTabDrag();
     const hasGuide=!!edgeGuide;
     clearEdgeDrag();
-    if(!payload||!hasGuide||!installed||detached)return;
+    if(!payload||!hasGuide||!installed)return;
     const overRight=inAboveTimelineZone(e.clientX,e.clientY,payload);
     const overLeft=!overRight&&inLeftEdgeZone(e.clientX,e.clientY);
     if(!overRight&&!overLeft)return;
@@ -549,10 +608,11 @@
   window.addEventListener('pagehide',()=>{if(detached)detached.win.close();});
   function notify(){
     const cur=editorRoot();
+    const mounted=stateFor(cur);
     const hasView=!!cur;
     const isSingle=hasView&&!rootNow();
     document.dispatchEvent(new CustomEvent(channel+'-reply', {
-      detail: JSON.stringify({buildId,middle,ready:!!rootNow(),single:isSingle||(enabled&&leftOnly),independent:!!detached?.keepLayout,grouped:!!rootNow()?.e[0]?.e?.length,enabled,width,status,actual,detached:!!detached,count:rootNow()?.e.length||(hasView?1:0),issue})
+      detail: JSON.stringify({buildId,middle,editorReady:!!mounted,canAdd:!!(classes.splitLeft&&mounted),ready:!!rootNow(),single:isSingle||(enabled&&leftOnly),independent:!!detached?.keepLayout,grouped:!!rootNow()?.e[0]?.e?.length,enabled,width,status,actual,detached:!!detached,count:rootNow()?.e.length||(hasView?1:0),issue})
     }));
   }
   document.addEventListener(channel, event => {
@@ -576,13 +636,14 @@
       if(anchor==='rive')pending.clear();
       return;
     }
+    if(v?.op==='addLeft')addLeft();
+    if(v?.op==='removeLeft'){removeLeft();v={op:'set',enabled:false};}
     if(v?.op==='toggleWindow'||v?.op==='independent'){
-      detach(v.op==='independent');
+      detach();
     }
     if(v?.op==='set'&&installed&&v.enabled===false){
-      dock(false);
       enabled=false;leftOnly=false;timelineFullHeight=false;timelineTargetHeight=0;actual=0;status='off';issue='';rebuild();
-    }else if(v?.op==='set'&&installed&&!detached&&v.enabled===true&&Number.isInteger(v.width)&&v.width>=200&&v.width<=2400){
+    }else if(v?.op==='set'&&installed&&v.enabled===true&&Number.isInteger(v.width)&&v.width>=200&&v.width<=2400){
       issue='';
       middle=!!v.middle; width=v.width; enabled=v.enabled; actual=0;
       status=enabled?'waiting':'off';
@@ -602,7 +663,7 @@
   }
   function expanded(model,child){return new classes.i9(1,model.r,child,null);}
   function supportedSplit(root){
-    return root instanceof classes.Kq && root.e?.length>=2 && (root.e[0] instanceof classes.wY || root.e[0]?.e?.length>=2);
+    return !!classes.Kq && !!classes.wY && root instanceof classes.Kq && root.e?.length>=2 && (root.e[0] instanceof classes.wY || root.e[0]?.e?.length>=2);
   }
   function install(){
     const C=classes;
@@ -613,6 +674,7 @@
       const closingOnlyRight=activeSide&&r.e?.length===2&&this.b===r.e[1];
       const closingOnlyLeft=activeSide&&r.e?.length>=2&&this.b===r.e[0];
       const result=nativeClose.call(this);
+      requestAnimationFrame(()=>document.dispatchEvent(new Event(channel+'-changed')));
       if(closingOnlyLeft){
         enabled=false;leftOnly=false;timelineFullHeight=false;timelineTargetHeight=0;status='off';
         queueMicrotask(rebuild);
@@ -677,17 +739,35 @@
         if(session&&!this.c)this.ac3();
         return bind.call(this,session);
       };
-      const proto=C.tooltip.prototype,show=proto.ez2;
-      proto.ez2=function(...args){
-        // Flutter elements store the widget in e and the parent in a.
-        for(let el=this.c;el;el=el.a){
-          if(el.e instanceof C.al6 && el.e.c===detached?.texture)return;
+      // Ut.cCa runs on a timer, possibly after pagehide cleared detached.
+      const popupContexts=new WeakSet();
+      function inPopup(ctx){
+        if(popupContexts.has(ctx))return true;
+        for(let el=ctx;el;el=el.a){
+          if(popupWidgets.has(el.e)){
+            popupContexts.add(ctx);
+            return true;
+          }
           if(el.a===el)break;
         }
-        try{return show.apply(this,args);}
-        catch(error){
-          if(!detached||!String(error.stack).includes('Object.akC '))throw error;
+        return false;
+      }
+      const proto=C.tooltip.prototype,show=proto.ez2;
+      proto.ez2=function(...args){
+        if(!inPopup(this.c))return show.apply(this,args);
+      };
+      const manager=C.tipManager.prototype;
+      const schedule=manager.B5,display=manager.cCa;
+      manager.B5=function(event,ctx,data){
+        if(!inPopup(ctx))return schedule.call(this,event,ctx,data);
+      };
+      manager.cCa=function(){
+        if(this.b!=null&&inPopup(this.a)){
+          this.a=this.b=null;
+          this.xY();
+          return;
         }
+        return display.call(this);
       };
     }
     const build=C.bPR.prototype.L, viewport=C.fjI.prototype.$3, split=C.hkV.prototype.$2;
@@ -747,9 +827,13 @@
               wasFullHeight=true;
               hr.d=hr.c=hr.e=hr.at=timelineTargetHeight;
               hr.CW=null;
-            }else if(wasFullHeight){
-              wasFullHeight=false;
-              hr.at=hr.e;
+              hr.y=0;
+            }else{
+              if(wasFullHeight){
+                wasFullHeight=false;
+                hr.at=hr.e;
+              }
+              hr.y=enabled?2:0;
             }
           }
           return res;
@@ -764,31 +848,31 @@
       const q=this.c?.[keys.bV];
       if(!q||typeof q[keys.gAB]!=='function')return stack;
       model=q;configs.delete(q);
-      if(!enabled){timelineFullHeight=false;timelineTargetHeight=0;status='off';return stack;}
+      if(!enabled&&!detached){timelineFullHeight=false;timelineTargetHeight=0;status='off';return stack;}
 
       try{
         const col=stack.c[1], kids=col.c, flex=kids[0], timeline=kids[1];
         if(!(col instanceof C.ll)||kids.length!==3||!(flex instanceof C.i9)||
            !(flex.b instanceof C.bPQ)||!(timeline instanceof C.aMT))throw Error();
         const root=q[keys.gAB](0);
-        if(detached&&((!detached.keepLayout&&detached.leaf!==root?.e?.[0])||!supportedSplit(root)))scheduleDock();
+        if(detached&&!root)scheduleDock();
         const hasRow=shellRows.has(q)||!!cachedRow;
         const single=!!root&&!supportedSplit(root)&&hasRow;
         const canLeftOnly=leftOnly&&!!root&&hasRow;
-        if(!supportedSplit(root)&&!single&&!canLeftOnly){
+        if(enabled&&!supportedSplit(root)&&!single&&!canLeftOnly){
           if(panels.has(q)){panels.delete(q);queueMicrotask(rebuild);}
           timelineFullHeight=false;timelineTargetHeight=0;
-          status='split';return stack;
+          status='split';if(!detached)return stack;
         }
         // Recreate the viewport host instead of editing the application's shared const.
         const host=expanded(flex,new C.bPQ(null));
-        // A direct pop-out keeps the original timeline in its own slot. Never
-        // reparent it and attach a new FlutterView in the same build.
-        const direct=!!detached&&!detached.previous;
+        // When only the independent window is open (classic main layout), keep
+        // the original timeline in its own slot.
+        const direct=!enabled&&!!detached;
         const replacement=column(col,direct?list(kids,host,timeline,kids[2]):list(kids,host,kids[2]));
         configs.set(q,{...panels.get(q),timeline,flex,col,stack,direct,single,shellRow:shellRows.get(q)||cachedRow});
         stack.c[1]=replacement;
-        status='waiting';
+        status=enabled?'waiting':'off';
       }catch{fallback();configs.delete(q);}
       return stack;
     };
@@ -805,6 +889,7 @@
     };
     C.hkV.prototype.$2=function(ctx,box){
       lastAmpState=this.a;
+      if(this.a?.d instanceof C.wY||this.a?.d instanceof C.Kq)editorStates.set(this.a.d,this.a);
       if(Array.isArray(this.a?.d?.e))splitListTemplate=this.a.d.e;
       if(Number.isFinite(box.b)&&box.b>0)lastBoxWidth=box.b;
       try{
@@ -823,9 +908,17 @@
         return row;
       }
       const {col,flex,timeline}=info;
+      const state=this.a;
+      const extra=detached&&!detached.win.closed?detached:null;
+      const attachExtra=stage=>{
+        if(!extra)return stage;
+        const widget=state[modern?'bgR':'bfr'](extra.leaf);
+        const scene=popupStage(extra,info.stack,widget);
+        return new C.bPf(new C.aG2(extra.view,scene,null,null,null),stage,null);
+      };
       const singleNow=!!this.a.d&&!supportedSplit(this.a.d);
       if(this.a.d instanceof C.wY)leftOnly=false;
-      if(enabled&&(singleNow||leftOnly)&&!detached&&!info.direct){
+      if(enabled&&(singleNow||leftOnly)&&!info.direct){
         const template=info.row||info.shellRow||cachedRow;
         if(template&&Number.isFinite(box.b)&&box.b>=400&&Number.isFinite(box.d)&&box.d>0){
           status='timelineRight';
@@ -842,7 +935,7 @@
           const freshTimeline=typeof timeline?.a!=='undefined'?new C.aMT(timeline.a):timeline;
           const right=expanded(flex,new C.ah(null,box.d,freshTimeline,null));
           const withRow=(...kids)=>new C.jJ(template.e,template.f,template.r,template.w,template.x,template.y,template.z,template.as,list(template.c,...kids),null);
-          return info.panel?withRow(info.panel,left,right):withRow(left,right);
+          return attachExtra(info.panel?withRow(info.panel,left,right):withRow(left,right));
         }
       }
       const prevFull=timelineFullHeight;
@@ -855,14 +948,13 @@
       const below=stage=>info.direct?stage:column(col,list(col.c,expanded(flex,stage),tlWidget));
       const withPanel=(...kids)=>template?new C.jJ(template.e,template.f,template.r,template.w,template.x,template.y,template.z,template.as,list(template.c,...kids),null):below(row);
       const original=()=>info.panel&&template?withPanel(info.panel,expanded(flex,below(row))):below(row);
+      if(info.direct){status='off';return attachExtra(row);}
       if(!enabled||!supportedSplit(this.a.d)||!(row instanceof C.jJ)||row.c.length!==this.a.d.e.length){
-        scheduleDock();
-        status=enabled?'split':'off';return original();
+        status=enabled?'split':'off';return attachExtra(original());
       }
       // Rive initially measures every vertical split against the full
       // editor height. Build nested groups at their final Flutter bounds
       // so the right column excludes the Timeline, including on resize.
-      const state=this.a;
       for(let i=0;i<row.c.length;i++){
         const node=state.d.e[i];
         if(node instanceof C.wY||!node.e?.length)continue;
@@ -894,25 +986,7 @@
         }
         return withPanel(...kids);
       };
-      const currentRoot=this.a.d;
-      const extra=detached?.keepLayout&&!detached.win.closed?detached:null;
-      const attachExtra=stage=>{
-        if(!extra)return stage;
-        const widget=state[modern?'bgR':'bfr'](extra.leaf);
-        const scene=popupStage(extra,info.stack,widget);
-        return new C.bPf(new C.aG2(extra.view,scene,null,null,null),stage,null);
-      };
-      if(detached && !extra && first && !detached.win.closed){
-        if(detached.leaf===currentRoot.e[0]){
-          status='detached';
-          const scene=popupStage(detached,info.stack,first);
-          return new C.bPf(new C.aG2(detached.view,scene,null,null,null),below(remaining(box.b)),null);
-        }
-        scheduleDock();
-      }
-      if(info.direct){if(extra){status='detached';return attachExtra(row);}scheduleDock();return row;}
       if(!first||!Number.isFinite(box.b)||box.b<(info.panel?980:700)){
-        if(detached&&!extra)scheduleDock();
         status='narrow';return attachExtra(original());
       }
 
@@ -921,7 +995,7 @@
       const side=row.c[0], gutter=2;
       if(side.as!=null||side.r?.b!=='end'||side.f?.b!=='horizontal'||
          typeof side.CW?.$2!=='function'){
-        status='unsupported';return original();
+        status='unsupported';return attachExtra(original());
       }
       const limit=Math.min(2400,Math.floor(box.b)-460-(info.panel?280:0));
       actual=Math.min(width,limit);
@@ -937,7 +1011,7 @@
       }};
       side.Q=null; // native double-click reset applies to the original split
       const main=expanded(flex,below(remaining(box.b-actual-gutter-(info.panel?280:0))));
-      status=extra?'detached':'active';
+      status='active';
       return attachExtra(info.panel?withPanel(side,info.panel,main):withPanel(side,main));
     };
     // CanvasKit's bitmap backend shares one raster surface by default.
@@ -957,7 +1031,7 @@
       }
       return prepare.call(this);
     };
-    installed=true;status='off';console.info('Space Side 0.7.4 ready',buildId);
+    installed=true;status='off';console.info('Space Side 0.8.3 ready',buildId);
   }
   // Only watch the current page's versioned Flutter entry script while dart2js
   // initializes its prototypes. No network interception or dynamic code execution.
@@ -972,7 +1046,7 @@
 
     if(!done && lookup.has(name) && document.currentScript?.src===entry){
       classes[lookup.get(name)]=proto.constructor;
-      if(required.every(n=>classes[n])&&(!modern||(classes.surface&&classes.tooltip))){
+      if(required.every(n=>classes[n])&&(!modern||(classes.surface&&classes.tooltip&&classes.tipManager))){
         done=true;restore();
         try{install();}catch{status='unsupported';}
       }
@@ -989,7 +1063,8 @@
       modern=buildId==='gh1-2';
       if(modern){ids=nextClasses;keys=nextKeys;}
       lookup=new Map(required.map(k=>[ids[k],k]));
-      if(modern){lookup.set('bii','tooltip');lookup.set('a4M','surface');}
+      lookup.set(modern?'hqp':'hlU','splitLeft');
+      if(modern){lookup.set('Ut','tipManager');lookup.set('bii','tooltip');lookup.set('a4M','surface');}
       entry=url.href;
       if((!modern&&buildId!=='571')||Object.setPrototypeOf!==nativeSet){status='unsupported';return;}
       Object.setPrototypeOf=collect;

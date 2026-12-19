@@ -4,115 +4,53 @@
 
 ![Klasyczny podział Rive i układ Space Side. Widok 1 zajmuje całą lewą kolumnę, a oś czasu znajduje się pod widokiem 2.](docs/layout.svg)
 
-Space Side to eksperymentalne rozszerzenie Chrome, które dodaje nowe układy wielu
-widoków do edytora [Rive](https://rive.app) w przeglądarce (`editor.rive.app`).
-Pozwala ustawić widoki obok siebie z wybraną szerokością, przenieść Hierarchy
-między nie albo odpiąć skrajnie lewy widok do osobnego okna, na przykład na drugi monitor.
+Space Side dodaje boczną kolumnę na całą wysokość i dodatkowe okno edycji do [Rive w przeglądarce](https://editor.rive.app). Przesuwając głowicę na osi czasu, zobaczysz tę samą klatkę na drugim monitorze. Każdy widok ma własne powiększenie i położenie sceny.
 
-> Nieoficjalne narzędzie społecznościowe. Nie jest tworzone, wspierane ani
-> zatwierdzane przez Rive. Przed użyciem zapisz swoją pracę.
+**[Instalacja w Chrome](INSTRUKCJA.md)** · [Skróty](#skróty) · [Zgodność](#zgodność)
 
-Instalacja: zobacz [INSTRUKCJA.md](INSTRUKCJA.md).
+## Układy
 
-## Możliwości
+- **Jeden widok** — W trybie Animate wybierz Space Side. Widok zajmie lewą kolumnę, a oś czasu całą wysokość prawej.
+- **Kilka widoków** — Lewa kolumna zajmuje całą wysokość edytora. Widoki po prawej dzielą przestrzeń nad osią czasu. Możesz przeciągnąć granicę kolumn i przenieść Hierarchy między nie.
+- **Dodatkowe okno** — Otwórz kolejny edytowalny widok. Wszystkie dotychczasowe widoki zostaną w głównym oknie, również po zamknięciu dodatkowego.
 
-- **Układ boczny.** Lewy widok zajmuje całą wysokość edytora, a prawy jest nad osią
-  czasu. Szerokość lewego widoku ustawisz suwakiem, wpisując liczbę albo
-  przeciągając krawędź w Rive.
-- **Podziały po prawej.** Dodawaj i zamykaj widoki po prawej. Lewy pozostanie w swojej kolumnie lub w osobnym oknie.
-- **Hierarchy między widokami.** Cała kolumna Hierarchy trafia pomiędzy dwa edytory.
-- **Odpięcie lewego widoku.** Skrajnie lewy widok otwiera się w osobnym oknie. Okno ma własny
-  pasek powiększenia oraz przyciski Dopasuj i Zablokuj. Zamknięcie okna przywraca
-  poprzedni układ.
-- **Pozycja widoku po zmianie układu.** Gdy widok przesuwa się po ekranie, Rive
-  zostawia artboard w tym samym miejscu ekranu, więc mógł on wypaść poza widok.
-  Wybierz, co ma się dziać zamiast tego:
-  - *Zachowaj środek* (domyślnie): scena zostaje na środku swojego widoku.
-  - *Dopasuj artboard*: artboard zostaje dopasowany do każdego widoku.
-  - *Jak w Rive*: bez korekty.
-- **Podpowiedź na start.** Space Side potrzebuje co najmniej dwóch widoków obok siebie. Dopóki ich nie ma,
-  panel pokazuje, którą ikonę kliknąć w Rive.
-- **Zapamiętane ustawienia.** Szerokość, opcja Hierarchy, pozycja widoku
-  i język są zapamiętywane na Twoim komputerze.
-- **Interfejs po polsku i po angielsku.**
-- **Przywróć** w każdej chwili wraca do układu Rive. Po każdym odświeżeniu strony
-  edytor też startuje z układem Rive.
+![Panel rozszerzenia z wybranym układem Space Side](docs/panel-pl.png)
 
-## Skróty klawiszowe
+Trzy ikony na pasku Rive pozwalają dodać lub usunąć lewy widok, przenieść Hierarchy oraz otworzyć lub zamknąć dodatkowe okno. [Instrukcja](INSTRUKCJA.md) opisuje podział widoków, reset i aktualizację.
 
-W głównym edytorze:
+## Skróty
 
-| Skrót | Działanie |
+| Główny edytor | Działanie |
 | --- | --- |
-| `Ctrl + Shift + F8` | Włącza lub wyłącza układ boczny |
-| `Ctrl + Alt + Shift + F8` | Układ boczny z Hierarchy między widokami |
-| `Ctrl + Shift + F9` | Odpina skrajnie lewy widok albo go dokuje |
-| `Ctrl + Alt + Shift + F10` | Przeładowuje rozszerzenie (dla programistów) |
+| `Ctrl + Shift + F8` | Włącz lub wyłącz układ z Hierarchy po lewej |
+| `Ctrl + Alt + Shift + F8` | Włącz lub wyłącz układ z Hierarchy między kolumnami |
+| `Ctrl + Shift + F9` | Otwórz lub zamknij dodatkowe okno |
+| `Ctrl + Alt + Shift + F10` | Przeładuj rozszerzenie podczas prac programistycznych, następnie odśwież kartę Rive |
 
-W odpiętym oknie:
-
-| Akcja | Działanie |
+| Dodatkowe okno | Działanie |
 | --- | --- |
-| `Spacja` | Uruchamia lub zatrzymuje animację |
-| `Spacja` + przeciąganie lewym przyciskiem albo przeciąganie środkowym | Przesuwa widok |
-| `Ctrl` + rolka myszy | Zmienia powiększenie wokół kursora |
-| `F` | Dopasowuje artboard |
-| Strzałki (`Shift` dla 10 px) | Przesuwają zaznaczenie o 1 px |
-| `Ctrl + Z`, `Ctrl + Shift + Z` / `Ctrl + Y` | Cofa i ponawia |
-
-Inne skróty i menu mogą nadal wymagać użycia głównego okna edytora.
+| Spacja | Odtwórz lub wstrzymaj |
+| Spacja i przeciągnięcie lub przeciągnięcie wciśniętą rolką | Przesuń scenę |
+| `Ctrl` i rolka | Zmień powiększenie wokół kursora |
+| `F` | Dopasuj artboard |
+| Strzałki lub `Shift` i strzałki | Przesuń zaznaczenie o 1 lub 10 px |
+| `Ctrl + Z` / `Ctrl + Shift + Z` lub `Ctrl + Y` | Cofnij / ponów |
 
 ## Zgodność
 
-- Google Chrome lub inna przeglądarka oparta na Chromium z obsługą Manifest V3.
-- Kompilacje edytora Rive Web **571** oraz **gh1-2**. Panel pokazuje wykrytą
-  kompilację. Gdy Rive opublikuje nową kompilację, rozszerzenie samo się wyłączy
-  do czasu aktualizacji.
+Nieoficjalne, eksperymentalne rozszerzenie Chrome (Manifest V3) dla kompilacji Rive Web **571** i **gh1-2**. Korzysta z wewnętrznych klas Flutter, więc aktualizacja Rive może przerwać jego działanie. Numer w stopce oznacza wersję rozszerzenia. Niektóre polecenia wymagają aktywnego głównego okna. Przed zmianą projektu zamknij dodatkowe okno.
 
-## Jak działa
+## Prywatność i działanie
 
-Rozszerzenie działa tylko na `editor.rive.app`. Podczas ładowania strony rozpoznaje
-klasy widżetów edytora i rozszerza metody, które budują układ. Odpięty widok to
-drugi widok Flutter tego samego edytora z własną powierzchnią rysowania.
+Rozszerzenie działa w domenie `editor.rive.app`. Tworzy drugi widok Flutter w tej samej sesji edytora. Nie nagrywa ekranu ani nie przesyła danych projektu do zewnętrznych usług. Chrome przechowuje preferencje lokalnie. Dostęp do witryny umożliwia integrację z edytorem i odświeżenie karty Rive na żądanie.
 
-Nie nagrywa ekranu, nie symuluje myszy, nigdzie nie wysyła danych i nie zawiera
-kodu Rive. Używa `storage` do lokalnego zapisu ustawień oraz dostępu do
-`https://editor.rive.app/*` do rozpoznania karty edytora przed odświeżeniem.
+- `layout.js` zmienia układ i obsługuje dodatkowe okno.
+- `bridge.js` łączy pasek narzędzi, ustawienia i edytor. `reload.js` odpowiada za przeładowanie rozszerzenia.
+- `popup.html`, `popup.css` i `popup.js` tworzą panel. W `_locales/` znajdują się opisy rozszerzenia.
 
-Rozszerzenie opiera się na wewnętrznym kodzie edytora, a nie na publicznym API.
-Każda aktualizacja Rive może je zepsuć.
+## Współtwórcy
 
-## Znane ograniczenia
+- [Patryk Lauf · BetterWeb](https://github.com/laufpatryk) — projekt i kierunek rozwoju
+- OpenAI Codex — wsparcie przy implementacji, testach i dokumentacji
 
-- Przed zmianą projektu, zamknięciem lewego widoku zadokuj
-  odpięte okno i wybierz Przywróć.
-- Korekta pozycji widoku działa tylko przy zmianach układu wykonanych przez
-  Space Side. Przeciąganie krawędzi, zmiana rozmiaru okna przeglądarki i własne
-  polecenia układu Rive działają tak jak w Rive.
-- Po aktualizacji lub przeładowaniu rozszerzenia zapisz pracę i odśwież kartę Rive.
-  Chrome nie wstrzykuje nowej wersji do kart, które są już otwarte.
-
-## Pliki
-
-| Plik | Przeznaczenie |
-| --- | --- |
-| `manifest.json` | Manifest rozszerzenia (Manifest V3) |
-| `layout.js` | Układy, odpięty widok i pozycja widoku, działa na stronie edytora |
-| `bridge.js` | Łączy panel i zapisane ustawienia ze stroną edytora |
-| `popup.html`, `popup.js` | Panel rozszerzenia |
-| `reload.js` | Przeładowuje rozszerzenie skrótem dla programistów |
-| `_locales/` | Opis rozszerzenia po angielsku i po polsku |
-| `LICENSE` | Licencja (The Unlicense) |
-
-## Licencja
-
-Domena publiczna na zasadach [The Unlicense](LICENSE). Możesz kopiować,
-zmieniać, publikować i używać rozszerzenia w dowolnym celu, bez żadnych warunków.
-
-## Autor
-
-[Design by BetterWEB Patryk Lauf](https://github.com/laufpatryk)
-
-## Podział góra–dół
-
-Przeciągnij kartę Space do dolnej krawędzi wybranego widoku. Lewa kolumna korzysta z pełnej wysokości, a prawa z miejsca nad osią czasu. Aby odpiąć lewy widok, pozostaw w lewej kolumnie tylko jeden edytor.
+Projekt udostępniony w domenie publicznej na warunkach [The Unlicense](LICENSE).

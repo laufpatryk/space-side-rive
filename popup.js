@@ -1,76 +1,70 @@
 const get=id=>document.getElementById(id);
-const {width,middle,range,diagram,info}=Object.fromEntries(
-  ['width','middle','range','diagram','info'].map(id=>[id,get(id)]));
+const {middle,showWidget,diagram,info,modeClassic,modeSide,cardClassic,cardSide,reset,extraWindow,extraLabel,contrast}=Object.fromEntries(
+  ['middle','showWidget','diagram','info','modeClassic','modeSide','cardClassic','cardSide','reset','extraWindow','extraLabel','contrast'].map(id=>[id,get(id)]));
+const sizeButtons=[get('sizeSm'),get('sizeMd'),get('sizeLg')];
 const strings={
   before:['Klasyczny układ Rive','Classic Rive layout'],
-  after:['Podgląd ustawień','Layout preview'],
-  floating:['Układ z osobnym oknem','Detached layout'],
+  after:['Układ Space Side','Space Side layout'],
   view:['Widok','View'],
-  widthLabel:['Lewa kolumna (px)','Left column (px)'],
   reloadPage:['Odśwież stronę','Reload page'],
-  timelineRight:['Widok zajmuje lewą kolumnę, a Timeline prawą na całą wysokość. Podziel widok, aby przenieść Timeline pod prawy widok.','The view fills the left column and the timeline fills the right column at full height. Split the view to move the timeline below the right view.'],
-  singleReady:['Zastosuj układ, aby ustawić widok po lewej, a Timeline po prawej na całą wysokość.','Apply the layout to place the view on the left and the timeline on the right at full height.'],
+  timelineRight:['Widok zajmuje lewą kolumnę, a Timeline prawą na całą wysokość.','The view fills the left column and the timeline fills the right column.'],
+  singleReady:['Wybierz układ Space Side, aby ustawić widok po lewej i Timeline po prawej.','Select Space Side layout to place the view on the left and timeline on the right.'],
   middleLabel:['Hierarchy między widokami','Hierarchy between views'],
-  anchorLabel:['Po zmianie układu','After a layout change'],
-  center:['Zachowaj środek','Keep centre'],fit:['Dopasuj artboard','Fit artboard'],rive:['Jak w Rive','Rive default'],
-  apply:['Zastosuj','Apply'],off:['Przywróć','Restore'],
-  independent:['Dodaj okno niezależne','Add independent window'],
-  closeIndependent:['Zamknij okno niezależne','Close independent window'],
-  independentOpen:['Okno niezależne jest otwarte.','The independent window is open.'],
-  dock:['Zablokuj widok #','Dock view #'],detach:['Odepnij widok # ↗','Detach view # ↗'],
-  detached:['Widok # jest w osobnym oknie. Przywróć go do edytora, aby zmienić układ.','View # is in a separate window. Dock it to change the layout.'],
-  independentBlocked:['Kliknij w edytorze i naciśnij Ctrl + Alt + Shift + F9.','Click inside the editor and press Ctrl + Alt + Shift + F9.'],
+  widgetLabel:['Widget na pasku Rive','Rive toolbar controls'],
+  reset:['Reset','Reset'],
+  resetTitle:['Przywróć klasyczny układ i ustawienia widoków','Restore classic layout and view settings'],
+  openExtra:['Otwórz dodatkowe okno ↗','Open extra window ↗'],
+  closeExtra:['Zamknij dodatkowe okno','Close extra window'],
+  contrastLabel:['◐ Wysoki kontrast','◐ High contrast'],
+  sizeSm:['Tekst 14 px','Text 14 px'],
+  sizeMd:['Tekst 16 px','Text 16 px'],
+  sizeLg:['Tekst 18 px','Text 18 px'],
+  sizeGroup:['Rozmiar tekstu','Text size'],
   blocked:['Kliknij w edytorze i naciśnij Ctrl + Shift + F9.','Click inside the editor and press Ctrl + Shift + F9.'],
-  failed:['Nie udało się otworzyć drugiego okna. Spróbuj ponownie.','Could not open the second window. Try again.'],
+  failed:['Nie udało się otworzyć dodatkowego okna. Spróbuj ponownie.','Could not open the extra window. Try again.'],
   cleanup:['Odśwież stronę, aby przywrócić edytor.','Reload the page to restore the editor.'],
   loading:['Trwa uruchamianie edytora.','The editor is starting up.'],
-  grouped:['Możesz zastosować układ. Aby odpiąć lewy widok, połącz jego podziały.','Apply the layout. To detach the left view, merge its splits first.'],
-  ready:['Możesz zastosować układ lub od razu odpiąć widok #.','Apply your layout or detach view # directly.'],
-  split:['W trybie Animate kliknij ikonę podziału w prawym górnym rogu widoku Space. Jeżeli pomimo podziału nie ma opcji zatwierdzania, odśwież stronę.','In Animate mode, click the split icon at the top right of the Space view. If the apply option is still unavailable after splitting, reload the page.'],
+  ready:['Wybierz układ powyżej lub otwórz dodatkowe okno.','Choose a layout above or open an extra window.'],
+  split:['Otwórz projekt w trybie Animate. Jeżeli pomimo otwartego widoku nie ma opcji wyboru, odśwież stronę.','Open a project in Animate mode. If the layout option is still unavailable, reload the page.'],
   hintLabel:['Kliknij tę ikonę','Click this icon'],
-  waiting:['Czekam na dwa widoki w trybie Animate.','Waiting for two views in Animate mode.'],
+  waiting:['Czekam na widoki w trybie Animate.','Waiting for views in Animate mode.'],
   narrow:['Poszerz obszar edytora do co najmniej # px.','Widen the editor area to at least # px.'],
-  active:['Lewy widok ma # px. Przeciągnij krawędź w Rive, aby zmienić szerokość.','The left view is # px wide. Drag the divider in Rive to resize it.'],
+  active:['Przeciągnij krawędź w Rive, aby zmienić szerokość lewej kolumny.','Drag the divider in Rive to resize the left column.'],
   unsupported:['Obsługiwane kompilacje Rive to 571 i gh1-2.','Supported Rive builds are 571 and gh1-2.'],
   refresh:['Odśwież stronę, aby połączyć się z Rive.','Reload the page to connect to Rive.'],
   missing:['Odśwież stronę, aby ponownie połączyć się z edytorem.','Reload the page to reconnect to the editor.'],
   otherTab:['Otwórz ten panel na karcie editor.rive.app.','Open this panel on an editor.rive.app tab.'],
   manual:['Odśwież kartę Rive klawiszem F5.','Press F5 to reload the Rive tab.'],
   titleLoading:['Łączenie z Rive','Connecting to Rive'],
-  titleSplit:['Podziel widok w poziomie','Split the view side by side'],
+  titleSplit:['Otwórz widok Space','Open a Space view'],
   titleConnection:['Brak połączenia z Rive','No connection to Rive'],
-  titleUnsupported:['Nieobsługiwana wersja Rive','Unsupported Rive version'],
-  invalid:['Wpisz liczbę całkowitą od 200 do 2400 px.','Enter a whole number from 200 to 2400 px.']
+  titleUnsupported:['Nieobsługiwana wersja Rive','Unsupported Rive version']
 };
-let lang='pl',state={status:'loading'},tab,timer,request=0,retries=0;
+let lang='pl',highContrast=false,fontSize='md',savedWidth=600,state={status:'loading'},tab,timer,request=0,retries=0;
 get('build').textContent='v'+chrome.runtime.getManifest().version;
 const t=k=>(strings[k]||strings.refresh)[lang==='en'?1:0];
 const isRive=target=>target?.url?.startsWith('https://editor.rive.app/')&&!target.pendingUrl;
 let reloadFailed=false;
+function updateOverflow(){
+  const needScroll=document.body.scrollHeight>window.innerHeight+2;
+  document.documentElement.style.overflowY=needScroll?'auto':'hidden';
+}
 function draw(){
-  const floating=!!state.detached&&!state.independent,center=!state.single&&!floating&&middle.checked,reverse=floating;
-  const number=1;
-  get('action').textContent=t(floating?'dock':'detach').replace('#',number);
+  const center=!state.single&&middle.checked;
   const left=get('left'),right=get('right');
-  left.className=reverse?'two':'one';right.className=reverse?'one':'two';
+  left.className='one';right.className='two';
   for(const [cls,n] of [['one',1],['two',2]])
     document.querySelectorAll('.'+cls).forEach(el=>el.textContent=t('view')+' '+n);
-  if(state.count>2)(floating?left:right).textContent=lang==='pl'?'Pozostałe widoki':'Other views';
-  diagram.classList.toggle('timeline-right',!!state.single&&!floating);
+  if(state.count>2)right.textContent=t('view')+' 2+';
+  get('classic').classList.toggle('solo',!!state.single);
+  diagram.classList.toggle('timeline-right',!!state.single);
   diagram.classList.toggle('center',center);
-  diagram.classList.toggle('floating',floating);
-  const px=Math.min(2400,Math.max(200,width.valueAsNumber||600));
-  const fraction=floating?50:25+50*Math.log(px/200)/Math.log(12);
-  const l=fraction+'fr',r=(100-fraction)+'fr';
-  diagram.style.gridTemplateColumns=(center?[l,'74px',r]:['74px',l,r]).join(' ');
-  get('after').textContent=t(floating?'floating':'after');
-  const valid=width.validity.valid;
-  const reason=state.independent?'independentOpen':floating?'detached':!valid?'invalid':
-    ['loading','missing','unsupported'].includes(state.status)?state.status:null;
-  const msg=reason||state.issue||(state.status==='off'?(state.ready?(state.grouped?'grouped':'ready'):state.single?'singleReady':'split'):state.status);
+  diagram.style.gridTemplateColumns=(center?['1fr','var(--hier-w)','1fr']:['var(--hier-w)','1fr','1fr']).join(' ');
+  get('after').textContent=t('after');
+  const reason=['loading','missing','unsupported'].includes(state.status)?state.status:null;
+  const msg=reason||state.issue||(state.status==='off'?(state.ready?'ready':state.single?'singleReady':'split'):state.status);
   const build=msg==='unsupported'&&state.buildId?'Rive '+state.buildId+' · ':'';
-  const text=build+t(msg).replace('#',['ready','detached'].includes(msg)?number:msg==='active'?state.actual:state.middle?980:700);
-  // Blocking states cover the options with a dialog. The options stay visible but inert.
+  const text=build+t(msg).replace('#',state.middle?980:700);
   const single=msg==='split',connection=['missing','loading','refresh','cleanup'].includes(msg);
   const blocked=single||connection||msg==='unsupported';
   get('veil').hidden=!blocked;
@@ -83,24 +77,52 @@ function draw(){
   get('notice').style.textDecoration=connection&&reloadFailed?'underline':'';
   get('noticeTitle').textContent=t(single?'titleSplit':msg==='loading'?'titleLoading':connection?'titleConnection':'titleUnsupported');
   document.querySelector('.card').classList.toggle('warn',!single);
+  info.hidden=blocked||msg==='ready';
   info.textContent=text;
-  info.classList.toggle('warn',!!reason&&!floating||!!state.issue);
-  get('apply').disabled=!!reason||single;
-  get('apply').title=reason||single?text:'';
+  info.classList.toggle('warn',!!reason||!!state.issue);
+
+  const sideActive=!!state.enabled;
+  modeSide.checked=sideActive;
+  modeClassic.checked=!sideActive;
+  const sideDisabled=!!reason||single;
+  modeSide.disabled=sideDisabled;
+  modeClassic.disabled=blocked;
+  cardSide.classList.toggle('selected',sideActive);
+  cardClassic.classList.toggle('selected',!sideActive);
+  cardSide.classList.toggle('disabled',sideDisabled);
+  cardClassic.classList.toggle('disabled',blocked);
+  cardSide.title=sideDisabled?text:'';
+
+  const hasView=!!state.ready||!!state.single;
+  extraLabel.textContent=t(state.detached?'closeExtra':'openExtra');
+  extraWindow.classList.toggle('open',!!state.detached);
+  extraWindow.disabled=blocked||(!state.detached&&!hasView);
+
+  const isDefault=!state.enabled&&!state.detached&&!middle.checked&&showWidget.checked;
+  reset.disabled=blocked||isDefault;
+  requestAnimationFrame(updateOverflow);
+}
+function applyA11y(){
+  document.documentElement.classList.toggle('hc',highContrast);
+  document.documentElement.dataset.size=fontSize;
+  contrast.setAttribute('aria-pressed',String(highContrast));
+  for(const btn of sizeButtons)btn.setAttribute('aria-pressed',String(btn.dataset.size===fontSize));
+  requestAnimationFrame(updateOverflow);
 }
 function render(){
   document.documentElement.lang=lang;
+  document.querySelector('.layouts').setAttribute('aria-label',lang==='pl'?'Układ':'Layout');
   for(const id of ['pl','en'])get(id).setAttribute('aria-pressed',String(lang===id));
-  for(const id of ['before','widthLabel','middleLabel','anchorLabel','hintLabel','apply','off'])get(id).textContent=t(id);
-  for(const option of get('anchor').options)option.textContent=t(option.value);
+  for(const id of ['before','middleLabel','widgetLabel','hintLabel','reset'])get(id).textContent=t(id);
+  reset.title=t('resetTitle');
+  contrast.textContent=t('contrastLabel');
+  get('sizeGroup').setAttribute('aria-label',t('sizeGroup'));
+  for(const [btn,key] of [[sizeButtons[0],'sizeSm'],[sizeButtons[1],'sizeMd'],[sizeButtons[2],'sizeLg']]){
+    btn.title=t(key);btn.setAttribute('aria-label',t(key));
+  }
+  applyA11y();
   get('reloadPage').textContent=t('reloadPage');
-  get('independent').textContent=t(state.independent?'closeIndependent':'independent');
-  get('independent').disabled=state.detached?!state.independent:!state.ready;
-  get('detach').disabled=state.independent||!state.detached&&(!state.ready||state.grouped);
-  get('detach').title=state.grouped?t('grouped'):'';
-  get('off').disabled=!state.enabled&&!state.detached;
-  for(const el of [range,width,middle])el.disabled=!!state.detached;
-  middle.disabled=middle.disabled||!!state.single;
+  middle.disabled=!!state.single;
   draw();
 }
 async function sync(op,enabled){
@@ -109,32 +131,38 @@ async function sync(op,enabled){
   let reply;
   try{
     if(!tab)[tab]=await chrome.tabs.query({active:true,currentWindow:true});
-    reply=await chrome.tabs.sendMessage(tab.id,{op,enabled,middle:middle.checked,width:width.valueAsNumber});
+    reply=await chrome.tabs.sendMessage(tab.id,{op,enabled,middle:middle.checked,width:savedWidth});
   }catch{}
   if(seq!==request)return;
-  if(op==='set'&&!enabled&&Number.isInteger(reply?.width)){
-    width.value=range.value=reply.width;
-    save();
-  }
+  if(Number.isInteger(reply?.width)&&reply.width>=200&&reply.width<=2400)savedWidth=reply.width;
   state=reply||{status:'missing'};
   if(state.status==='missing'&&retries++<3){
     timer=setTimeout(()=>sync('get'),700);
-  }else if(state.detached||['waiting','loading'].includes(state.status)||(!state.ready&&state.status==='off')||
-     (state.detached&&state.status!=='detached')||op==='set'&&enabled)
+  }else if(state.detached||['waiting','loading'].includes(state.status)||(!state.ready&&!state.single&&state.status==='off')||
+     op==='set'&&enabled)
     timer=setTimeout(()=>sync('get'),650);
   render();
 }
 for(const id of ['pl','en'])get(id).onclick=()=>{
   lang=id;render();chrome.storage.local.set({lang});
 };
-// Remember the panel's choices across sessions. The editor receives them through the bridge.
 function save(){
-  chrome.storage.local.set({layout:{width:width.validity.valid?width.valueAsNumber:Number(range.value),middle:middle.checked}});
+  chrome.storage.local.set({layout:{width:savedWidth,middle:middle.checked}});
 }
-range.oninput=()=>{width.value=range.value;draw();save();};
-width.oninput=()=>{if(width.validity.valid)range.value=width.value;draw();save();};
-width.onkeydown=e=>{if(e.key==='Enter')get('apply').click();};
-middle.onchange=()=>{draw();save();};
+modeClassic.onchange=()=>{if(modeClassic.checked)sync('set',false);};
+modeSide.onchange=()=>{if(modeSide.checked)sync('set',true);};
+middle.onchange=()=>{draw();save();if(state.enabled)sync('set',true);};
+showWidget.onchange=()=>{chrome.storage.local.set({showWidget:showWidget.checked});draw();};
+extraWindow.onclick=()=>sync('independent');
+reset.onclick=()=>{
+  savedWidth=600;
+  middle.checked=false;
+  showWidget.checked=true;
+  chrome.storage.local.set({anchor:'center',showWidget:true,layout:{width:600,middle:false}});
+  draw();
+  if(state.detached)sync('independent');
+  if(state.enabled)sync('set',false);
+};
 get('reloadPage').onclick=async()=>{
   if(!isRive(tab))return;
   clearTimeout(timer);
@@ -147,17 +175,23 @@ get('reloadPage').onclick=async()=>{
     window.close();
   }catch{reloadFailed=true;render();}
 };
-get('independent').onclick=()=>sync('independent');
-get('detach').onclick=()=>sync('toggleWindow');
-get('apply').onclick=()=>sync('set',true);
-get('off').onclick=()=>sync('set',false);
-get('anchor').onchange=e=>chrome.storage.local.set({anchor:e.target.value});
-chrome.storage.local.get({lang:'pl',anchor:'center',layout:null}).then(data=>{
+contrast.onclick=()=>{
+  highContrast=!highContrast;applyA11y();chrome.storage.local.set({highContrast});
+};
+for(const btn of sizeButtons)btn.onclick=()=>{
+  fontSize=btn.dataset.size;applyA11y();chrome.storage.local.set({popupSize:fontSize});
+};
+if(typeof ResizeObserver==='function')new ResizeObserver(updateOverflow).observe(document.body);
+chrome.storage.local.get({lang:'pl',layout:null,highContrast:false,popupSize:null,fontSize:null,showWidget:true}).then(data=>{
   lang=data.lang==='en'?'en':'pl';
-  const saved=data.layout;
-  if(saved&&Number.isInteger(saved.width)&&saved.width>=200&&saved.width<=2400){
-    width.value=range.value=saved.width;middle.checked=!!saved.middle;
+  highContrast=!!data.highContrast;
+  fontSize=['sm','md','lg'].includes(data.popupSize)?data.popupSize:
+    ['md','lg'].includes(data.fontSize)?'lg':'md';
+  showWidget.checked=data.showWidget!==false;
+  if(data.layout){
+    if(Number.isInteger(data.layout.width)&&data.layout.width>=200&&data.layout.width<=2400)savedWidth=data.layout.width;
+    middle.checked=!!data.layout.middle;
   }
-  get('anchor').value=['center','fit','rive'].includes(data.anchor)?data.anchor:'center';
+  applyA11y();
   sync('get');
 });

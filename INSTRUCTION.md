@@ -14,24 +14,28 @@
 
 ## First use
 
-1. Open a project and switch to **Animate**.
-2. Click the split icon at the top right of the Space view (**Split Editor Right**)
-   to get two views side by side. Until there are two views, the panel shows
-   which icon to click.
-3. Click the Space Side icon. Set the width, then click **Apply**.
-   You can split the remaining views on the right. To detach the leftmost view, click **Detach view 1** or press `Ctrl + Shift + F9`.
-4. **Restore** returns to Rive's layout.
+1. Open a project in **Animate**. Click the extension icon in Chrome.
+2. Select **Space Side layout**. Changes apply immediately. With one view, the timeline fills the right column. With multiple columns, it sits below the right views.
+3. Drag the vertical divider to set the width. Enable **Hierarchy between views** when there are two columns of views.
+4. Choose **Open extra window** for a second monitor. If Chrome blocks it, click inside Rive and press `Ctrl + Shift + F9`. Use **Fit** or `F` to bring the artboard into view.
+5. Choose **Classic Rive layout** to restore the native arrangement. **Reset** also closes the extra window, restores the toolbar and resets the column settings. Language, contrast and text size are separate preferences.
 
-## Update
+## Rive toolbar
 
-1. Replace the files in the extension folder with the new version.
-2. On `chrome://extensions`, click the reload icon on the Space Side card.
-3. Save your work and reload the Rive tab.
+The icons appear when the editor is ready. Hide them with **Rive toolbar controls** in the panel.
 
-## Remove
+- **Left view** — Click + to create a new left view while keeping existing divisions on the right. Click − to remove the added view. If the left column contains a group or extra tabs, the button can return to the classic layout while preserving those views.
+- **Hierarchy** — Move the column between views. This control is disabled when there is no second column of views.
+- **Extra window** — Open or close an additional view of the same project.
 
-On `chrome://extensions`, click **Remove** on the Space Side card, then reload the Rive tab.
+Use Rive’s split control inside a view, or drag a Space tab to the bottom edge to stack views. To adjust text size, choose one of the three A buttons (14, 16 or 18 px). **High contrast** changes the panel only.
 
-## Stacked views
+## Update and troubleshooting
 
-Drag a Space tab to the bottom edge of a view. The left column uses the full height and the right column fits above the timeline. Keep a single view on the left to detach it.
+1. Replace the extension files in the original folder, including `popup.css`.
+2. Open `chrome://extensions` and click the reload icon on Space Side.
+3. Reload each open Rive tab. If the panel reports no connection, use **Reload page** on the editor tab or press F5.
+
+If the editor build is unsupported, check for a compatible extension update. To uninstall, select **Remove** on `chrome://extensions` and reload the Rive tab.
+
+[Shortcuts and compatibility](README.md#keyboard-shortcuts)
