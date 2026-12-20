@@ -135,6 +135,8 @@
     popupWidgets.add(widget);
     return widget;
   }
+  // Leave the entire Space gesture to Rive in the main window. Its key-up
+  // handler needs to see the pointer sequence to distinguish pan from play.
   // A native middle drag starts an editor-wide tool and changes its cursor
   // overlay. The popup has its own FlutterView without the editor's overlay.
   // Apply the same translation to its camera, in local CSS pixels, instead.
@@ -408,7 +410,7 @@
         const accepted=forward(type,e);
         if(!accepted||e.code==='Tab'||e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();
       },true);
-      console.info('Space Side 0.8.5: viewport attached');
+      console.info('Space Side 0.8.7: viewport attached');
       let scale=win.devicePixelRatio;
       win.addEventListener('resize',()=>{
         if(detached!==d)return;
@@ -665,6 +667,17 @@
   }
   function install(){
     const C=classes;
+    // Keep Rive's own hit regions and paint, skip the delayed hover timer.
+    const hover=modern?'axv':'awG',grip=C.grip?.prototype;
+    if(typeof grip?.[hover]==='function'&&C.highlight&&C.unhighlight){
+      const original=grip[hover];
+      grip[hover]=function(ctx){
+        if(!this.c||!editorRoot())return original.call(this,ctx);
+        if(this.Q){this.Q[modern?'c0':'bS'](0);this.Q=null;}
+        const active=!!(this.r||this.w);
+        if(active!==this.x)this.a5(new (active?C.highlight:C.unhighlight)(this));
+      };
+    }
     const nativeClose=C.hkP.prototype.$0;
     C.hkP.prototype.$0=function(){
       const r=this.a?.d;
@@ -1029,7 +1042,7 @@
       }
       return prepare.call(this);
     };
-    installed=true;status='off';console.info('Space Side 0.8.5 ready',buildId);
+    installed=true;status='off';console.info('Space Side 0.8.7 ready',buildId);
   }
   // Only watch the current page's versioned Flutter entry script while dart2js
   // initializes its prototypes. No network interception or dynamic code execution.
@@ -1061,6 +1074,9 @@
       modern=buildId==='gh1-2';
       if(modern){ids=nextClasses;keys=nextKeys;}
       lookup=new Map(required.map(k=>[ids[k],k]));
+      lookup.set(modern?'c98':'c7E','grip');
+      lookup.set(modern?'hfp':'hbh','highlight');
+      lookup.set(modern?'hfq':'hbi','unhighlight');
       lookup.set(modern?'hqp':'hlU','splitLeft');
       if(modern){lookup.set('Ut','tipManager');lookup.set('bii','tooltip');lookup.set('a4M','surface');}
       entry=url.href;
