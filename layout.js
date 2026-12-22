@@ -4,11 +4,46 @@
   let language='pl';
   const classes = Object.create(null);
   const required = ['bPR','bPQ','i9','ah','ll','aMT','fjI','hkV','amp','jJ','Kq','wY','buM','cuX','cuY','aG2','bPf','ajp','ew2','al6','aKu','d1','uq','bh6','d8T','aTX','aSJ','ag5','aU','hkU','hkP'];
-  // Generated names in the two published Dart builds. Keep the widget logic shared.
+  // Generated names in the published Dart builds. Keep the widget logic shared.
   const nextClasses={"bPR": "bRh", "bPQ": "bRg", "i9": "i3", "ah": "dK", "ll": "lp", "aMT": "aNN", "fjI": "fnd", "hkV": "hpq", "amp": "an2", "jJ": "jP", "Kq": "KH", "wY": "x7", "buM": "bw6", "cuX": "cwA", "cuY": "cwB", "aG2": "aGN", "bPf": "bQG", "ajp": "ak1", "ew2": "ezD", "al6": "alJ", "aKu": "aLi", "d1": "d1", "uq": "uB", "bh6": "big", "d8T": "db4", "aTX": "aUW", "aSJ": "aTH", "ag5": "agE", "aU": "aU", "hkU": "hpp", "hkP": "hpk"};
   const nextKeys={"gAB": "gAU", "bV": "aH", "lE": "lN", "sz3": "szl", "apK": "aqt", "b_g": "b0y", "fQ": "fJ", "Pa": "PI", "d_i": "d27", "adJ": "aej", "gah": "gae", "Py": "Q7", "SO": "Tk", "aF": "aP", "d_6": "d1W", "dWt": "dZS", "cY1": "d_N", "b9": "bd", "a5J": "a6d", "cLC": "cOb", "cWy": "cZi", "sMW": "sNk", "sMX": "sNl", "sT9": "sTF", "sTa": "sTG"};
+  const gh2Classes={"bPR":"bSe","bPQ":"bSd","i9":"i6","ah":"dL","ll":"lr","aMT":"aOp","fjI":"fp_","hkV":"hrm","amp":"anh","jJ":"jS","Kq":"KQ","wY":"xa","buM":"bwY","cuX":"cxK","cuY":"cxL","aG2":"aHb","bPf":"bRD","ajp":"akg","ew2":"eBh","al6":"alY","aKu":"aLU","d1":"d_","uq":"uC","bh6":"bj0","d8T":"dcj","aTX":"aVz","aSJ":"aUk","ag5":"agU","aU":"aU","hkU":"hrl","hkP":"hrg"};
+  const gh2Keys={"gAB":"gB1","bV":"aI","lE":"lS","sz3":"szv","apK":"aqK","b_g":"b1c","fQ":"fH","Pa":"PH","d_i":"d3l","adJ":"aez","gah":"gae","Py":"Q7","SO":"Tm","aF":"aP","d_6":"d39","dWt":"e0g","cY1":"d11","b9":"bd","a5J":"a6k","cLC":"cPo","cWy":"d_w","sMW":"sNm","sMX":"sNn","sT9":"sTG","sTa":"sTH"};
   const same=names=>Object.fromEntries(names.map(k=>[k,k]));
-  let buildId='',entry='',modern=false,ids=same(required),keys=same(Object.keys(nextKeys)),lookup;
+  const builds={
+    '571':{
+      modern:false,classes:same(required),keys:same(Object.keys(nextKeys)),
+      grip:'c7E',highlight:'hbh',unhighlight:'hbi',splitLeft:'hlU',
+      setX:'sMW',setY:'sMX',zoomBounds:'ga0D',setZoom:'aIn',
+      createLeaf:'aIO',moveTab:'f65',focusLeaf:'srp',closePane:'dHM',clearKeys:'fw',
+      track:'a8',togglePlay:'ber',play:'Y2',playingFlag:'N',
+      removeNode:'ewu',hover:'awG',cancelTimer:'bS',
+      viewportCheck:'A.iD6(',renderNode:'bfr',layoutNode:'a6l'
+    },
+    'gh1-2':{
+      modern:true,classes:nextClasses,keys:nextKeys,
+      grip:'c98',highlight:'hfp',unhighlight:'hfq',splitLeft:'hqp',
+      tipManager:'Ut',tooltip:'bii',surface:'a4M',
+      setX:'sNk',setY:'sNl',zoomBounds:'ga18',setZoom:'aJy',
+      createLeaf:'aK_',moveTab:'fac',focusLeaf:'sqG',closePane:'dKV',clearKeys:'fs',
+      track:'bu',togglePlay:'bfR',play:'YD',playingFlag:'M',
+      removeNode:'eAi',hover:'axv',cancelTimer:'c0',
+      bindSurface:'Gy',initSurface:'ac3',showTip:'ez2',tipSchedule:'B5',tipDisplay:'cCa',tipHide:'xY',
+      viewportCheck:'A.iIz(',renderNode:'bgR',layoutNode:'a6Q'
+    },
+    'gh2-1':{
+      modern:true,classes:gh2Classes,keys:gh2Keys,
+      grip:'cag',highlight:'hhl',unhighlight:'hhm',splitLeft:'hsl',
+      tipManager:'UI',tooltip:'bj2',surface:'a50',
+      setX:'sNm',setY:'sNn',zoomBounds:'ga1d',setZoom:'aJP',
+      createLeaf:'aKg',moveTab:'fcZ',focusLeaf:'sqP',closePane:'dN5',clearKeys:'ft',
+      track:'bt',togglePlay:'bgu',play:'YD',playingFlag:'M',
+      removeNode:'eD2',hover:'axL',cancelTimer:'c_',
+      bindSurface:'GF',initSurface:'acc',showTip:'eDA',tipSchedule:'Bd',tipDisplay:'cDk',tipHide:'y5',
+      viewportCheck:'A.iKQ(',renderNode:'bhu',layoutNode:'a6X'
+    }
+  };
+  let buildId='',entry='',modern=false,cfg=builds['571'],ids=cfg.classes,keys=cfg.keys,lookup;
   const configs = new WeakMap(), stages = new WeakMap(), shellRows = new WeakMap();
   let context, enabled = false, width = 600, status = 'loading', actual = 0, lastBoxWidth = 0, editorLeftX = 0;
   let leftOnly = false, timelineFullHeight = false, timelineTargetHeight = 0;
@@ -142,7 +177,7 @@
   // Apply the same translation to its camera, in local CSS pixels, instead.
   function installPan(d,host){
     const win=d.win;
-    const setX=modern?'sNk':'sMW',setY=modern?'sNl':'sMX';
+    const setX=cfg.setX,setY=cfg.setY;
     let pan=null;
     const consume=e=>{if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();};
     function finish(){
@@ -198,12 +233,12 @@
       s[keys.sz3](c);
       const m=c.e?.a,scale=c.cx;
       if(!m||!(scale>0))return;
-      const bounds=s[modern?'ga18':'ga0D']();
+      const bounds=s[cfg.zoomBounds]();
       const next=Math.min(bounds.b,Math.max(bounds.a,factor));
       x??=win.innerWidth/2;y??=(win.innerHeight-30)/2;
       // Commit the displayed and target matrices together, including during a burst.
       const k=next/scale;
-      s[modern?'aJy':'aIn'](next,x+(m[4]-x)*k,y+(m[5]-y)*k,c);
+      s[cfg.setZoom](next,x+(m[4]-x)*k,y+(m[5]-y)*k,c);
       s[keys.Pa]();
       d.update();
     };
@@ -289,7 +324,7 @@
       const host=document.createElement('div');
       host.style.cssText='position:fixed;inset:0;overflow:hidden';
       doc.body.appendChild(host);
-      const d={win,keepLayout:true,leaf:source[modern?'aK_':'aIO'](null)};
+      const d={win,keepLayout:true,leaf:source[cfg.createLeaf](null)};
       installPan(d,host);
       // Dart's addView returns an id. Retain the matching FlutterView object
       // only during synchronous registration of this specific host.
@@ -306,7 +341,7 @@
       if(!texture?.f || texture.ax)throw Error('Rive renderer unavailable');
       // A context created in the temporary document can be lost when it
       // closes, even after the engine has pooled its canvas in the editor.
-      if(modern&&!texture.at&&!texture.c&&typeof texture.ac3==='function'&&!texture.ac3())
+      if(modern&&!texture.at&&!texture.c&&typeof texture[cfg.initSurface]==='function'&&!texture[cfg.initSurface]())
         throw Error('Rive WebGL unavailable');
       Object.assign(d,{view,id,texture});
       detached=d;
@@ -330,7 +365,7 @@
       const focus=()=>{
         if(detached!==d||!d.stage||!d.camera)return;
         window.dispatchEvent(new FocusEvent('focus',{view:window}));
-        keyboard?.p1?.[modern?'fs':'fw']?.();
+        keyboard?.p1?.[cfg.clearKeys]?.();
         d.stage[keys.sz3](d.camera);
       };
       win.addEventListener('pointerdown',focus,true);
@@ -372,12 +407,12 @@
         // Flutter routes shortcuts by active view even for synthetic key events.
         const scene=d.stage,editor=scene?.b;
         if(e.code==='Space'&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
-          const track=editor?.[modern?'bu':'a8']?.a;
-          const toggle=modern?'bfR':'ber',play=modern?'YD':'Y2';
+          const track=editor?.[cfg.track]?.a;
+          const toggle=cfg.togglePlay,play=cfg.play;
           if(scene){
             e.preventDefault();e.stopImmediatePropagation();
             if(!e.repeat)d.space={scene,used:false,play(){
-              if(editor?.[modern?'bu':'a8']?.a!==track||editor?.at?.a?.[modern?'M':'N'])return;
+              if(editor?.[cfg.track]?.a!==track||editor?.at?.a?.[cfg.playingFlag])return;
               if(typeof track?.[toggle]!=='function'&&typeof track?.[play]!=='function'){
                 forward('keydown',e);forward('keyup',e);return;
               }
@@ -495,8 +530,8 @@
     if(!enabled||!st||!leaf||leaf!==addedSide||leftOnly||leaf.ay?.a?.a?.a>1)return;
     const next=firstLeaf(root.e[1]);
     if(!next)return;
-    model?.[modern?'sqG':'srp']?.(next);
-    st[modern?'dKV':'dHM'](leaf);
+    model?.[cfg.focusLeaf]?.(next);
+    st[cfg.closePane](leaf);
     addedSide=null;
   }
   function addLeft(){
@@ -512,7 +547,7 @@
         if(!action.$0())return;
       }else{
         // Keep all existing divisions in the right column.
-        const leaf=source[modern?'aK_':'aIO'](null);
+        const leaf=source[cfg.createLeaf](null);
         const group=new classes.Kq(list(root.e,leaf,root),1,null);
         leaf.d=root.d=group;
         leaf.a=root.a=.5;
@@ -534,9 +569,9 @@
       enabled=true;leftOnly=false;issue='';status='waiting';rebuild();
       return true;
     }
-    const createLeaf=modern?'aK_':'aIO';
-    const moveTab=modern?'fac':'f65';
-    const focusLeaf=modern?'sqG':'srp';
+    const createLeaf=cfg.createLeaf;
+    const moveTab=cfg.moveTab;
+    const focusLeaf=cfg.focusLeaf;
     if(typeof src[createLeaf]!=='function'||typeof src[moveTab]!=='function')return false;
     suppressAutoLeft=true;
     try{
@@ -668,12 +703,12 @@
   function install(){
     const C=classes;
     // Keep Rive's own hit regions and paint, skip the delayed hover timer.
-    const hover=modern?'axv':'awG',grip=C.grip?.prototype;
+    const hover=cfg.hover,grip=C.grip?.prototype;
     if(typeof grip?.[hover]==='function'&&C.highlight&&C.unhighlight){
       const original=grip[hover];
       grip[hover]=function(ctx){
         if(!this.c||!editorRoot())return original.call(this,ctx);
-        if(this.Q){this.Q[modern?'c0':'bS'](0);this.Q=null;}
+        if(this.Q){this.Q[cfg.cancelTimer](0);this.Q=null;}
         const active=!!(this.r||this.w);
         if(active!==this.x)this.a5(new (active?C.highlight:C.unhighlight)(this));
       };
@@ -719,7 +754,7 @@
       if(movingTab&&target===firstView&&parent instanceof C.Kq&&
          parent.e[0]===added&&parent.e[1]===target){
         if(parent!==root){
-          const remove=modern?'eAi':'ewu';
+          const remove=cfg.removeNode;
           if(typeof added[remove]!=='function')return result;
           added[remove]();
           const fraction=root.e[0].a;
@@ -745,12 +780,12 @@
     if(modern&&C.tooltip){
       // Keep screen textures on the same thread. A transferred canvas
       // cannot follow the second Flutter view across documents.
-      const surface=C.surface.prototype,bind=surface.Gy;
-      surface.Gy=function(session){
-        if(session&&!this.c)this.ac3();
+      const surface=C.surface.prototype,bind=surface[cfg.bindSurface];
+      surface[cfg.bindSurface]=function(session){
+        if(session&&!this.c)this[cfg.initSurface]();
         return bind.call(this,session);
       };
-      // Ut.cCa runs on a timer, possibly after pagehide cleared detached.
+      // tipManager display runs on a timer, possibly after pagehide cleared detached.
       const popupContexts=new WeakSet();
       function inPopup(ctx){
         if(popupContexts.has(ctx))return true;
@@ -763,27 +798,27 @@
         }
         return false;
       }
-      const proto=C.tooltip.prototype,show=proto.ez2;
-      proto.ez2=function(...args){
+      const proto=C.tooltip.prototype,show=proto[cfg.showTip];
+      proto[cfg.showTip]=function(...args){
         if(!inPopup(this.c))return show.apply(this,args);
       };
       const manager=C.tipManager.prototype;
-      const schedule=manager.B5,display=manager.cCa;
-      manager.B5=function(event,ctx,data){
+      const schedule=manager[cfg.tipSchedule],display=manager[cfg.tipDisplay];
+      manager[cfg.tipSchedule]=function(event,ctx,data){
         if(!inPopup(ctx))return schedule.call(this,event,ctx,data);
       };
-      manager.cCa=function(){
+      manager[cfg.tipDisplay]=function(){
         if(this.b!=null&&inPopup(this.a)){
           this.a=this.b=null;
-          this.xY();
+          this[cfg.tipHide]();
           return;
         }
         return display.call(this);
       };
     }
     const build=C.bPR.prototype.L, viewport=C.fjI.prototype.$3, split=C.hkV.prototype.$2;
-    if(!String(build).includes('new A.'+ids.aMT+'(')||!String(viewport).includes(modern?'A.iIz(':'A.iD6(')||
-       !String(split).includes(modern?'q.bgR(q.d)':'q.bfr(q.d)')){status='unsupported';return;}
+    if(!String(build).includes('new A.'+ids.aMT+'(')||!String(viewport).includes(cfg.viewportCheck)||
+       !String(split).includes('q.'+cfg.renderNode+'(q.d)')){status='unsupported';return;}
     const shell=C.d8T.prototype.$3;
     const paint=C.bh6.prototype[keys.cY1],prepare=C.ajp.prototype[keys.a5J];
     if(![shell,paint,prepare,C.hkP.prototype.$0,C.buM.prototype[keys.d_i],C.cuX.prototype.$1,
@@ -815,7 +850,7 @@
           d.fitted=true;
           requestAnimationFrame(()=>{
             if(detached!==d||d.win.closed||(!d.keepLayout&&d.leaf!==rootNow()?.e[0]))return;
-            keyboard?.p1?.[modern?'fs':'fw']?.();
+            keyboard?.p1?.[cfg.clearKeys]?.();
             d.fit();
           });
         }
@@ -923,7 +958,7 @@
       const extra=detached&&!detached.win.closed?detached:null;
       const attachExtra=stage=>{
         if(!extra)return stage;
-        const widget=state[modern?'bgR':'bfr'](extra.leaf);
+        const widget=state[cfg.renderNode](extra.leaf);
         const scene=popupStage(extra,info.stack,widget);
         return new C.bPf(new C.aG2(extra.view,scene,null,null,null),stage,null);
       };
@@ -972,8 +1007,8 @@
         const builder=state.L(ctx);
         builder.d.$2=(_,bounds)=>{
           if(!Number.isFinite(bounds.b)||!Number.isFinite(bounds.d))return originalGroup;
-          node[modern?'a6Q':'a6l'](bounds.b,bounds.d);
-          return state[modern?'bgR':'bfr'](node);
+          node[cfg.layoutNode](bounds.b,bounds.d);
+          return state[cfg.renderNode](node);
         };
         const last=i===row.c.length-1, holder=last?row.c[i]:row.c[i].w;
         const field=last?'b':'c',originalGroup=holder[field];
@@ -1071,16 +1106,16 @@
       if(url.origin!==location.origin||url.pathname!=='/main.dart.js')continue;
       watch.disconnect();
       buildId=url.searchParams.get('v')||'unknown';
-      modern=buildId==='gh1-2';
-      if(modern){ids=nextClasses;keys=nextKeys;}
-      lookup=new Map(required.map(k=>[ids[k],k]));
-      lookup.set(modern?'c98':'c7E','grip');
-      lookup.set(modern?'hfp':'hbh','highlight');
-      lookup.set(modern?'hfq':'hbi','unhighlight');
-      lookup.set(modern?'hqp':'hlU','splitLeft');
-      if(modern){lookup.set('Ut','tipManager');lookup.set('bii','tooltip');lookup.set('a4M','surface');}
       entry=url.href;
-      if((!modern&&buildId!=='571')||Object.setPrototypeOf!==nativeSet){status='unsupported';return;}
+      if(!Object.hasOwn(builds,buildId)||Object.setPrototypeOf!==nativeSet){status='unsupported';return;}
+      cfg=builds[buildId];
+      modern=cfg.modern;ids=cfg.classes;keys=cfg.keys;
+      lookup=new Map(required.map(k=>[ids[k],k]));
+      lookup.set(cfg.grip,'grip');
+      lookup.set(cfg.highlight,'highlight');
+      lookup.set(cfg.unhighlight,'unhighlight');
+      lookup.set(cfg.splitLeft,'splitLeft');
+      if(modern){lookup.set(cfg.tipManager,'tipManager');lookup.set(cfg.tooltip,'tooltip');lookup.set(cfg.surface,'surface');}
       Object.setPrototypeOf=collect;
       const end=()=>{
         restore();if(!done)status='unsupported';

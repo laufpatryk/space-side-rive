@@ -34,7 +34,7 @@ const strings={
   waiting:['Czekam na widoki w trybie Animate.','Waiting for views in Animate mode.'],
   narrow:['Poszerz obszar edytora do co najmniej # px.','Widen the editor area to at least # px.'],
   active:['Przeciągnij krawędź w Rive, aby zmienić szerokość lewej kolumny.','Drag the divider in Rive to resize the left column.'],
-  unsupported:['Obsługiwane kompilacje Rive to 571 i gh1-2.','Supported Rive builds are 571 and gh1-2.'],
+  unsupported:['Obsługiwane kompilacje Rive to 571, gh1-2 i gh2-1.','Supported Rive builds are 571, gh1-2 and gh2-1.'],
   refresh:['Odśwież stronę, aby połączyć się z Rive.','Reload the page to connect to Rive.'],
   missing:['Odśwież stronę, aby ponownie połączyć się z edytorem.','Reload the page to reconnect to the editor.'],
   otherTab:['Otwórz ten panel na karcie editor.rive.app.','Open this panel on an editor.rive.app tab.'],
