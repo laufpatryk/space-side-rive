@@ -8,7 +8,7 @@
   const nextClasses={"bPR": "bRh", "bPQ": "bRg", "i9": "i3", "ah": "dK", "ll": "lp", "aMT": "aNN", "fjI": "fnd", "hkV": "hpq", "amp": "an2", "jJ": "jP", "Kq": "KH", "wY": "x7", "buM": "bw6", "cuX": "cwA", "cuY": "cwB", "aG2": "aGN", "bPf": "bQG", "ajp": "ak1", "ew2": "ezD", "al6": "alJ", "aKu": "aLi", "d1": "d1", "uq": "uB", "bh6": "big", "d8T": "db4", "aTX": "aUW", "aSJ": "aTH", "ag5": "agE", "aU": "aU", "hkU": "hpp", "hkP": "hpk"};
   const nextKeys={"gAB": "gAU", "bV": "aH", "lE": "lN", "sz3": "szl", "apK": "aqt", "b_g": "b0y", "fQ": "fJ", "Pa": "PI", "d_i": "d27", "adJ": "aej", "gah": "gae", "Py": "Q7", "SO": "Tk", "aF": "aP", "d_6": "d1W", "dWt": "dZS", "cY1": "d_N", "b9": "bd", "a5J": "a6d", "cLC": "cOb", "cWy": "cZi", "sMW": "sNk", "sMX": "sNl", "sT9": "sTF", "sTa": "sTG"};
   const gh2Classes={"bPR":"bSe","bPQ":"bSd","i9":"i6","ah":"dL","ll":"lr","aMT":"aOp","fjI":"fp_","hkV":"hrm","amp":"anh","jJ":"jS","Kq":"KQ","wY":"xa","buM":"bwY","cuX":"cxK","cuY":"cxL","aG2":"aHb","bPf":"bRD","ajp":"akg","ew2":"eBh","al6":"alY","aKu":"aLU","d1":"d_","uq":"uC","bh6":"bj0","d8T":"dcj","aTX":"aVz","aSJ":"aUk","ag5":"agU","aU":"aU","hkU":"hrl","hkP":"hrg"};
-  const gh2Keys={"gAB":"gB1","bV":"aI","lE":"lS","sz3":"szv","apK":"aqK","b_g":"b1c","fQ":"fH","Pa":"PH","d_i":"d3l","adJ":"aez","gah":"gae","Py":"Q7","SO":"Tm","aF":"aP","d_6":"d39","dWt":"e0g","cY1":"d11","b9":"bd","a5J":"a6k","cLC":"cPo","cWy":"d_w","sMW":"sNm","sMX":"sNn","sT9":"sTG","sTa":"sTH"};
+  const gh2Keys={"gAB":"gB1","bV":"aI","lE":"lS","sz3":"szv","apK":"aqK","b_g":"b11","fQ":"fH","Pa":"PH","d_i":"d3l","adJ":"aet","gah":"gae","Py":"Q7","SO":"Tm","aF":"aP","d_6":"d39","dWt":"e19","cY1":"d11","b9":"bd","a5J":"a6k","cLC":"cPo","cWy":"d_w","sMW":"sNm","sMX":"sNn","sT9":"sTG","sTa":"sTH"};
   const same=names=>Object.fromEntries(names.map(k=>[k,k]));
   const builds={
     '571':{
@@ -47,7 +47,7 @@
   const configs = new WeakMap(), stages = new WeakMap(), shellRows = new WeakMap();
   let context, enabled = false, width = 600, status = 'loading', actual = 0, lastBoxWidth = 0, editorLeftX = 0;
   let leftOnly = false, timelineFullHeight = false, timelineTargetHeight = 0;
-  let lastAmpState = null, cachedRow = null, splitListTemplate = null, suppressAutoLeft = false;
+  let lastAmpState = null, cachedRow = null, resizeTemplate = null, splitListTemplate = null, suppressAutoLeft = false;
   let middle=false,outer,model,keyboard;
   const panels=new WeakMap();
   function editorRoot(){
@@ -704,6 +704,16 @@
     const C=classes;
     // Keep Rive's own hit regions and paint, skip the delayed hover timer.
     const hover=cfg.hover,grip=C.grip?.prototype;
+    if(typeof grip?.L==='function'){
+      const origGripL=grip.L;
+      grip.L=function(a){
+        const w=this.a;
+        if(w&&!w.__spaceSide&&w.as==null&&w.r?.b==='end'&&w.f?.b==='horizontal'&&typeof w.CW?.$2==='function'){
+          resizeTemplate=w;
+        }
+        return origGripL.call(this,a);
+      };
+    }
     if(typeof grip?.[hover]==='function'&&C.highlight&&C.unhighlight){
       const original=grip[hover];
       grip[hover]=function(ctx){
@@ -970,14 +980,27 @@
           status='timelineRight';
           timelineFullHeight=true;
           timelineTargetHeight=box.d;
-          const panelWidth=info.panel?280:0;
-          actual=Math.max(200,Math.min(width,Math.floor(box.b)-200-panelWidth));
+          const panelWidth=info.panel?280:0,gutter=2;
+          const limit=Math.min(2400,Math.floor(box.b)-200-panelWidth-gutter);
+          actual=Math.max(200,Math.min(width,limit));
           const leftBox=typeof box.constructor==='function'&&box.constructor!==Object
             ?new box.constructor(0,actual,box.c,box.d)
             :{...box,a:0,b:actual};
           const leftChild=split.call(this,ctx,leftBox);
           if(leftChild instanceof C.jJ)cachedRow=leftChild;
-          const left=new C.ah(actual,box.d,leftChild,null);
+          const content=new C.ah(null,box.d,leftChild,null);
+          const left=resizeTemplate
+            ?Object.assign(Object.create(Object.getPrototypeOf(resizeTemplate)),resizeTemplate,{
+              a:null,c:limit+gutter,d:200+gutter,e:actual+gutter,at:actual+gutter,
+              as:null,ax:0,x:10,y:gutter,z:-gutter,Q:null,cy:2,w:content,__spaceSide:true,
+              CW:{$2(size){
+                if(enabled&&Number.isFinite(size)){
+                  width=actual=Math.min(limit,Math.max(200,Math.round(size)-gutter));
+                  if(leftOnly)rebuild();
+                }
+              }}
+            })
+            :new C.ah(actual,box.d,leftChild,null);
           const freshTimeline=typeof timeline?.a!=='undefined'?new C.aMT(timeline.a):timeline;
           const right=expanded(flex,new C.ah(null,box.d,freshTimeline,null));
           const withRow=(...kids)=>new C.jJ(template.e,template.f,template.r,template.w,template.x,template.y,template.z,template.as,list(template.c,...kids),null);
@@ -1043,6 +1066,7 @@
          typeof side.CW?.$2!=='function'){
         status='unsupported';return attachExtra(original());
       }
+      if(!resizeTemplate)resizeTemplate=side;
       const limit=Math.min(2400,Math.floor(box.b)-460-(info.panel?280:0));
       actual=Math.min(width,limit);
       side.w.c=first;
