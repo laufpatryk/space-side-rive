@@ -10,6 +10,13 @@ const strings={
   timelineRight:['Oś czasu zajmuje całą prawą kolumnę.','The timeline fills the right column.'],
   singleReady:['Wybierz Space Side, aby przenieść oś czasu na prawo.','Select Space Side to move the timeline to the right.'],
   leftLabel:['Lewy widok (+)','Left view button (+)'],
+  designLabel:['Animate ↔ Design','Animate ↔ Design'],
+  center:['Zachowaj środek','Keep center'],
+  fit:['Dopasuj','Fit'],
+  rive:['Rive','Rive'],
+  centerTip:['Zachowaj środek kadru i powiększenie','Keep the same center point and zoom'],
+  fitTip:['Dopasuj scenę do całego widoku','Fit the scene to the full view'],
+  riveTip:['Pozostaw scenę w tym samym miejscu na ekranie','Keep the scene in the same position on screen'],
   reuse:['Użyj obecnego','Use existing'],
   create:['Utwórz nowy','Create new'],
   middleSingle:['Hierarchy między widokiem a osią czasu','Hierarchy between view and timeline'],
@@ -44,7 +51,13 @@ const strings={
   titleConnection:['Brak połączenia z Rive','No connection to Rive'],
   titleUnsupported:['Nieobsługiwana wersja Rive','Unsupported Rive version']
 };
-let reuseView=false;
+let reuseView=false,designAnchor='center';
+const anchors=['center','fit','rive'];
+for(const id of anchors)get(id).onclick=()=>{
+  designAnchor=id;
+  chrome.storage.local.set({designAnchor});
+  draw();
+};
 let lang='pl',highContrast=false,fontSize='md',savedWidth=600,state={status:'loading'},tab,timer,request=0,retries=0;
 get('build').textContent='v'+chrome.runtime.getManifest().version;
 const t=k=>(strings[k]||strings.refresh)[lang==='en'?1:0];
@@ -54,6 +67,7 @@ function draw(){
   const center=middle.checked;
   get('middleLabel').textContent=t(state.single?'middleSingle':'middleLabel');
   get('leftLabel').closest('section').hidden=!showWidget.checked;
+  for(const id of anchors)get(id).setAttribute('aria-pressed',String(id===designAnchor));
   get('reuse').setAttribute('aria-pressed',String(reuseView));
   get('create').setAttribute('aria-pressed',String(!reuseView));
   const left=get('left'),right=get('right');
@@ -103,7 +117,7 @@ function draw(){
   extraWindow.classList.toggle('open',!!state.detached);
   extraWindow.disabled=blocked||(!state.detached&&!hasView);
 
-  const isDefault=!state.enabled&&!state.detached&&!middle.checked&&showWidget.checked&&!reuseView;
+  const isDefault=!state.enabled&&!state.detached&&!middle.checked&&showWidget.checked&&!reuseView&&designAnchor==='center';
   reset.disabled=blocked||isDefault;
 }
 function applyA11y(){
@@ -117,6 +131,11 @@ function render(){
   document.querySelector('.layouts').setAttribute('aria-label',lang==='pl'?'Układ':'Layout');
   for(const id of ['pl','en'])get(id).setAttribute('aria-pressed',String(lang===id));
   for(const id of ['before','leftLabel','reuse','create','widgetLabel','hintLabel','reset'])get(id).textContent=t(id);
+  get('designLabel').textContent=t('designLabel');
+  for(const id of anchors){
+    get(id).textContent=t(id);
+    get(id).title=t(id+'Tip');
+  }
   reset.title=t('resetTitle');
   contrast.textContent=t('contrastLabel');
   get('sizeGroup').setAttribute('aria-label',t('sizeGroup'));
@@ -168,7 +187,8 @@ reset.onclick=()=>{
   middle.checked=false;
   showWidget.checked=true;
   reuseView=false;
-  chrome.storage.local.set({anchor:'center',showWidget:true,reuseView:false,layout:{width:600,middle:false}});
+  designAnchor='center';
+  chrome.storage.local.set({designAnchor,showWidget:true,reuseView:false,layout:{width:600,middle:false}});
   draw();
   if(state.detached)sync('independent');
   if(state.enabled)sync('set',false);
@@ -191,11 +211,12 @@ contrast.onclick=()=>{
 for(const btn of sizeButtons)btn.onclick=()=>{
   fontSize=btn.dataset.size;applyA11y();chrome.storage.local.set({popupSize:fontSize});
 };
-chrome.storage.local.get({lang:'pl',layout:null,highContrast:false,popupSize:null,fontSize:null,showWidget:true,reuseView:false}).then(data=>{
+chrome.storage.local.get({lang:'pl',layout:null,highContrast:false,popupSize:null,fontSize:null,showWidget:true,reuseView:false,designAnchor:'center'}).then(data=>{
   lang=data.lang==='en'?'en':'pl';
   highContrast=!!data.highContrast;
   fontSize=['sm','md','lg'].includes(data.popupSize)?data.popupSize:
     ['md','lg'].includes(data.fontSize)?'lg':'md';
+  designAnchor=anchors.includes(data.designAnchor)?data.designAnchor:'center';
   reuseView=data.reuseView===true;
   showWidget.checked=data.showWidget!==false;
   if(data.layout){

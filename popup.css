@@ -141,11 +141,16 @@ html[data-size=lg] .a11y{margin:9px 0;padding-top:9px}
 
 /* Leave room below Chrome's 600px popup limit. Only the diagrams shrink. */
 body{display:flex;flex-direction:column;max-height:580px}
+html body section{padding-block:4px}
+html body .left-action button{padding-inline:7px}
+html body header{margin-bottom:10px}
+html body .layouts{margin-bottom:4px}
+html body .layout-card{padding-block:9px}
 body>*{flex:none}
 #stage,#controls,.layout-body{display:flex;flex-direction:column;min-height:0}
 #stage,#controls,.layouts{flex:0 1 auto}
 #controls>:not(.layouts),.layout-title{flex:none}
 .layouts{min-height:0;grid-template-rows:minmax(0,1fr)}
 .layout-card{display:flex;flex-direction:column}
-.layouts figure{flex:0 1 104px;min-height:80px}
+.layouts figure{flex:0 1 104px;min-height:60px}
 html:not(.hc) .layouts .selected .one{color:var(--selection-text)}

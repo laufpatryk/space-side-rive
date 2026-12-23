@@ -9,7 +9,7 @@
     updateToolbarLabels();
   };
   const anchor=mode=>document.dispatchEvent(new CustomEvent(name,{
-    detail:JSON.stringify({op:'anchor',mode:'center'})
+    detail:JSON.stringify({op:'designAnchor',mode})
   }));
   const prefs=layout=>layout&&typeof layout==='object'&&document.dispatchEvent(new CustomEvent(name,{
     detail:JSON.stringify({op:'prefs',width:layout.width,middle:layout.middle})
@@ -22,16 +22,17 @@
     document.removeEventListener(name+'-reply',receive);
     return data||{status:'unsupported'};
   }
-  chrome.storage.local.get({lang:'pl',layout:null,showWidget:true,reuseView:false}).then(data=>{
+  chrome.storage.local.get({lang:'pl',layout:null,showWidget:true,reuseView:false,designAnchor:'center'}).then(data=>{
     reuseView=data.reuseView===true;
     showWidget=data.showWidget!==false;
-    language(data.lang);anchor('center');prefs(data.layout);
+    language(data.lang);anchor(data.designAnchor);prefs(data.layout);
     mountNavWidget();
   });
   chrome.storage.onChanged.addListener((changes,area)=>{
     if(area!=='local')return;
     if(changes.lang)language(changes.lang.newValue);
     if(changes.layout)prefs(changes.layout.newValue);
+    if(changes.designAnchor)anchor(changes.designAnchor.newValue);
     if(changes.reuseView){reuseView=changes.reuseView.newValue===true;refreshToolbar();}
     if(changes.showWidget){showWidget=changes.showWidget.newValue!==false;mountNavWidget();}
   });

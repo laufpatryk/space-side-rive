@@ -6,9 +6,14 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
 try{
 const p=await browser.newPage({viewport:{width:800,height:600}});
 p.on('pageerror',error=>{throw error});
-await p.addInitScript(version=>{window.chrome={};window.chrome.storage={local:{get:async d=>({...d,reuseView:localStorage.reuse==="true"}),set:v=>{if("reuseView" in v)localStorage.reuse=v.reuseView}}};window.chrome.tabs={query:async()=>[{id:1,url:'https://editor.rive.app/'}],sendMessage:async()=>({status:'off',ready:true,count:2})};window.chrome.runtime={getManifest:()=>({version})}},manifest.version);
+await p.addInitScript(version=>{window.chrome={};window.chrome.storage={local:{get:async d=>({...d,designAnchor:localStorage.designAnchor||d.designAnchor,reuseView:localStorage.reuse==="true"}),set:v=>{if(v.designAnchor)localStorage.designAnchor=v.designAnchor;if("reuseView" in v)localStorage.reuse=v.reuseView}}};window.chrome.tabs={query:async()=>[{id:1,url:'https://editor.rive.app/'}],sendMessage:async()=>({status:'off',ready:true,count:2})};window.chrome.runtime={getManifest:()=>({version})}},manifest.version);
 await p.goto(require('url').pathToFileURL(path.resolve(__dirname,'../popup.html')).href);
 {
+for(const id of ['fit','rive','center']){
+  await p.click('#'+id);
+  await p.reload();
+  await p.waitForSelector('#'+id+'[aria-pressed=true]',{timeout:1500});
+}
 await p.click('#reuse');
 await p.reload();
 await p.waitForSelector('#reuse[aria-pressed=true]',{timeout:1500});

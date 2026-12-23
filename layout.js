@@ -61,7 +61,7 @@
   let detached=null, issue='';
   // Rive keeps a moved viewport's artboard fixed in screen space (camera cWy).
   // For layout changes made here, keep the scene point at the view centre instead.
-  let anchor='center',pendingTimer;
+  let anchor='center',designAnchor='center',pendingTimer;
   const cameras=new Set(),tracked=new WeakSet(),patched=new WeakSet(),pending=new Map();
   function watchCamera(camera){
     if(!camera||typeof camera!=='object')return;
@@ -75,16 +75,17 @@
       return result;
     };
   }
-  function snapshot(){
+  function snapshot(mode=anchor){
     pending.clear();
     clearTimeout(pendingTimer);
-    if(anchor==='rive')return;
+    if(mode==='rive')return;
     for(const ref of cameras){
       const camera=ref.deref();
       if(!camera){cameras.delete(ref);continue;}
       const size=camera.w,f=camera.f?.a,e=camera.e?.a;
       if(!(size?.a>0&&size.b>0)||!f||!e)continue;
-      pending.set(camera,{w:size.a,h:size.b,f:[f[4],f[5]],e:[e[4],e[5]]});
+      if(camera===detached?.camera)continue;
+      pending.set(camera,{mode,w:size.a,h:size.b,f:[f[4],f[5]],e:[e[4],e[5]]});
     }
     // A view that is not painted again keeps Rive's behaviour.
     if(pending.size)pendingTimer=setTimeout(()=>pending.clear(),1500);
@@ -100,7 +101,7 @@
     const before=pending.get(camera),size=camera.w;
     if(!before||!(size?.a>0&&size.b>0))return;
     pending.delete(camera);
-    if(anchor==='fit'&&typeof camera[keys.b_g]==='function'){camera[keys.b_g]();return;}
+    if(before.mode==='fit'&&typeof camera[keys.b_g]==='function'){camera[keys.b_g]();return;}
     if(size.a===before.w&&size.b===before.h&&camera.f.a[4]===before.f[0]&&camera.f.a[5]===before.f[1])return;
     const dx=(size.a-before.w)/2,dy=(size.b-before.h)/2;
     // Same matrices as Rive's fit: displayed (f), target (e) and its inverse (r).
@@ -108,8 +109,8 @@
     camera[keys.sT9](before.e[0]+dx);camera[keys.sTa](before.e[1]+dy);
     invert(camera.r?.a,camera.e.a);
   }
-  function rebuild(){
-    snapshot();
+  function rebuild(mode){
+    snapshot(mode);
     try {(outer||context)?.[keys.lE]();} catch {status='refresh';}
   }
   function dock(render=true){
@@ -445,7 +446,7 @@
         const accepted=forward(type,e);
         if(!accepted||e.code==='Tab'||e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();
       },true);
-      console.info('Space Side 0.8.7: viewport attached');
+      console.info('Space Side 0.8.10: viewport attached');
       let scale=win.devicePixelRatio;
       win.addEventListener('resize',()=>{
         if(detached!==d)return;
@@ -665,9 +666,13 @@
       }
       return;
     }
-    if(v?.op==='anchor'){
-      anchor=['center','fit','rive'].includes(v.mode)?v.mode:'center';
-      if(anchor==='rive')pending.clear();
+    if(v?.op==='anchor'||v?.op==='designAnchor'){
+      const mode=['center','fit','rive'].includes(v.mode)?v.mode:'center';
+      if(v.op==='designAnchor')designAnchor=mode;
+      else {
+        anchor=mode;
+        if(anchor==='rive')pending.clear();
+      }
       return;
     }
     if(v?.op==='addLeft')addLeft();
@@ -868,7 +873,7 @@
       return paint.call(this,texture);
     };
     const timelineBuild=C.aMT.prototype.L;
-    let wasFullHeight=false;
+    let wasFullHeight=false, timelineHidden=false;
     C.aMT.prototype.L=function(a){
       const w=timelineBuild.call(this,a);
       if(w&&typeof w.d?.$3==='function'&&!w.d.__spaceSide){
@@ -877,6 +882,14 @@
         wrapped.__spaceSide=true;
         wrapped.$3=function(ctx,mode,child){
           const res=orig.call(this,ctx,mode,child);
+          // Rive can rebuild only the Timeline on a mode change.
+          // Invalidate the parent after Flutter finishes this build.
+          if ((res?.e===0 || res?.e===1) && timelineHidden!==(res.e===0)) {
+            timelineHidden=res.e===0;
+            if (timelineFullHeight) queueMicrotask(()=>{
+              if(enabled && timelineFullHeight) rebuild(editorRoot() instanceof C.wY ? designAnchor : 'center');
+            });
+          }
           const hr=res?.c;
           if(res&&res.e!==0&&hr&&typeof hr==='object'){
             if(timelineFullHeight&&timelineTargetHeight>0){
@@ -982,14 +995,15 @@
           timelineTargetHeight=box.d;
           const panelWidth=info.panel?280:0,gutter=2;
           const limit=Math.min(2400,Math.floor(box.b)-200-panelWidth-gutter);
-          actual=Math.max(200,Math.min(width,limit));
+          const fullWidth=timelineHidden && state.d instanceof C.wY;
+          actual=fullWidth ? box.b-panelWidth : Math.max(200,Math.min(width,limit));
           const leftBox=typeof box.constructor==='function'&&box.constructor!==Object
             ?new box.constructor(0,actual,box.c,box.d)
             :{...box,a:0,b:actual};
           const leftChild=split.call(this,ctx,leftBox);
           if(leftChild instanceof C.jJ)cachedRow=leftChild;
           const content=new C.ah(null,box.d,leftChild,null);
-          const left=resizeTemplate
+          const left=!fullWidth && resizeTemplate
             ?Object.assign(Object.create(Object.getPrototypeOf(resizeTemplate)),resizeTemplate,{
               a:null,c:limit+gutter,d:200+gutter,e:actual+gutter,at:actual+gutter,
               as:null,ax:0,x:10,y:gutter,z:-gutter,Q:null,cy:2,w:content,__spaceSide:true,
@@ -1002,7 +1016,9 @@
             })
             :new C.ah(actual,box.d,leftChild,null);
           const freshTimeline=typeof timeline?.a!=='undefined'?new C.aMT(timeline.a):timeline;
-          const right=expanded(flex,new C.ah(null,box.d,freshTimeline,null));
+          // Keep the mode listener mounted so Animate can restore the saved width.
+          const right=fullWidth ? new C.ah(0,box.d,freshTimeline,null)
+            : expanded(flex,new C.ah(null,box.d,freshTimeline,null));
           const withRow=(...kids)=>new C.jJ(template.e,template.f,template.r,template.w,template.x,template.y,template.z,template.as,list(template.c,...kids),null);
           return attachExtra(info.panel?withRow(left,info.panel,right):withRow(left,right));
         }
@@ -1101,7 +1117,7 @@
       }
       return prepare.call(this);
     };
-    installed=true;status='off';console.info('Space Side 0.8.7 ready',buildId);
+    installed=true;status='off';console.info('Space Side 0.8.10 ready',buildId);
   }
   // Only watch the current page's versioned Flutter entry script while dart2js
   // initializes its prototypes. No network interception or dynamic code execution.
